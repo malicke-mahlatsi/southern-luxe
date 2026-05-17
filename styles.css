@@ -2604,6 +2604,14 @@ body.dark .intro-mark {
   font-size: 11px;
 }
 
+.feature-strip .collection-card,
+.feature-strip .collection-card h2,
+.feature-strip .collection-card p,
+.feature-strip .collection-card small {
+  color: #fffaf0;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.58);
+}
+
 @keyframes collectionMarquee {
   to {
     transform: translateX(calc(-50% - (var(--collection-gap) / 2)));
