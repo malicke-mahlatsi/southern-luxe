@@ -223,7 +223,7 @@ function renderScoreBars(experience) {
           const score = Math.max(0, Math.min(100, Number(breakdown[key]) || 0));
           return `
             <div class="score-row" style="--score: ${score}%; --delay: ${index * 80}ms">
-              <div><span>${labels[key]}</span><strong>${(score / 10).toFixed(1)}</strong></div>
+              <div><span>${labels[key]}</span><strong>${renderRollInText((score / 10).toFixed(1), "roll-in-text score-row-value")}</strong></div>
               <i><b></b></i>
             </div>
           `;
@@ -231,6 +231,13 @@ function renderScoreBars(experience) {
         .join("")}
     </div>
   `;
+}
+
+function renderRollInText(text, className = "roll-in-text") {
+  return `<span class="${className}" aria-label="${escapeHtml(text)}">${String(text)
+    .split("")
+    .map((character, index) => `<span aria-hidden="true" style="--roll-delay: ${index * 42}ms">${character === " " ? "&nbsp;" : escapeHtml(character)}</span>`)
+    .join("")}</span>`;
 }
 
 function renderSaveButton(experience, extraClass = "") {
@@ -474,6 +481,10 @@ function renderDetailPage(slug) {
     return;
   }
   const related = service.relatedTo(experience, 4);
+  const locationQuery = encodeURIComponent(experience.address || `${experience.location}, ${experience.province}, South Africa`);
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${locationQuery}`;
+  const mapEmbedUrl = `https://maps.google.com/maps?q=${locationQuery}&output=embed`;
+  const telHref = experience.phone.replace(/[^\d+]/g, "");
   dom.main.innerHTML = `
     <article class="platform-page detail-page">
       <nav class="breadcrumbs"><a href="/" data-route="/">Home</a><a href="/${experience.category}" data-route="/${experience.category}">${categoryMeta[experience.category].title}</a><span>${escapeHtml(experience.name)}</span></nav>
@@ -494,12 +505,12 @@ function renderDetailPage(slug) {
         <div class="detail-main">
           <div class="glass-panel detail-card"><h2>About</h2><p>${escapeHtml(experience.longDescription)}</p><ul>${experience.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
           <div class="glass-panel detail-card"><h2>Experience Details</h2>${renderPills(experience.features.concat(experience.badges))}<dl><dt>Status</dt><dd>${renderStatusPill(experience)}</dd><dt>Region</dt><dd>${escapeHtml(experience.region)}</dd><dt>Best for</dt><dd>${escapeHtml(experience.features.slice(0, 3).join(", "))}</dd><dt>Hours</dt><dd>${formatOpeningHours(experience)}</dd></dl></div>
-          <div class="glass-panel detail-card"><h2>Reviews</h2>${experience.reviews.map((review) => `<blockquote><strong>${escapeHtml(review.author)}</strong><span>${review.score}/10</span><p>${escapeHtml(review.text)}</p></blockquote>`).join("")}</div>
+          <div class="glass-panel detail-card"><h2>Reviews</h2>${experience.reviews.map((review) => `<blockquote><div class="review-card-header"><strong>${escapeHtml(review.author)}</strong><span class="review-score">${renderRollInText(`${review.score}/10`, "roll-in-text review-score-value")}</span></div><p>${escapeHtml(review.text)}</p></blockquote>`).join("")}</div>
           <div class="glass-panel detail-card"><h2>FAQs</h2>${experience.faqs.map((faq) => `<details><summary>${escapeHtml(faq.question)}</summary><p>${escapeHtml(faq.answer)}</p></details>`).join("")}</div>
         </div>
         <aside class="detail-side">
-          <div class="glass-panel score-card"><span>${(experience.rating * 2).toFixed(1)}</span><strong>Southern Luxe Score</strong><p>${experience.reviewCount.toLocaleString()} review signals prepared for live integration.</p>${renderScoreBars(experience)}</div>
-          <div class="glass-panel location-card"><h2>Location</h2><p>${escapeHtml(experience.address)}</p><div class="map-placeholder">Map preview</div><a class="primary-link" href="${experience.website}" target="_blank" rel="noreferrer">Plan with concierge</a><a href="tel:${experience.phone.replace(/\s/g, "")}">${escapeHtml(experience.phone)}</a></div>
+          <div class="glass-panel score-card"><div class="score-card-head"><span class="score-value">${renderRollInText((experience.rating * 2).toFixed(1), "roll-in-text")}</span><div><strong>Southern Luxe Score</strong><p>${experience.reviewCount.toLocaleString()} review signals prepared for live integration.</p></div></div>${renderScoreBars(experience)}</div>
+          <div class="glass-panel location-card"><h2>Location</h2><p>${escapeHtml(experience.address)}</p><div class="map-embed"><iframe title="${escapeHtml(experience.name)} map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapEmbedUrl}"></iframe><a href="${mapUrl}" target="_blank" rel="noreferrer">Open map</a></div><div class="location-actions"><a class="primary-link" href="${experience.website}" target="_blank" rel="noreferrer">Plan with concierge</a><a class="contact-link" href="tel:${telHref}">${escapeHtml(experience.phone)}</a></div></div>
         </aside>
       </section>
 
