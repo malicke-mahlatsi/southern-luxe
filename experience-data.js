@@ -140,6 +140,29 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
 
+  const openingStatusFor = (index) => {
+    if (index % 17 === 0) return "seasonal";
+    if (index % 11 === 0) return "appointment";
+    if (index % 13 === 0) return "closed";
+    return "open";
+  };
+
+  const scoreBreakdownFor = (category, rating, index) => {
+    const base = Math.min(99, Math.round(rating * 19.2));
+    const shift = (amount) => Math.max(78, Math.min(99, base + amount - (index % 3)));
+    const common = {
+      service: shift(1),
+      setting: shift(4),
+      design: shift(0),
+      value: shift(-5),
+    };
+
+    if (category === "eat") return { ...common, food: shift(3) };
+    if (category === "safari") return { ...common, conservation: shift(4), experience: shift(2) };
+    if (category === "wellness") return { ...common, wellness: shift(4), experience: shift(1) };
+    return { ...common, experience: shift(2) };
+  };
+
   const experiences = seeds.map((item, index) => {
     const [name, category, subcategory, location, province, region, priceTier, rating, reviewCount, badges, features, shortDescription] = item;
     const image = imageBank[category][index % imageBank[category].length];
@@ -167,8 +190,14 @@
         `${features[0]} with polished service`,
         "Curated by Southern Luxe editors",
       ],
-      openingStatus: index % 11 === 0 ? "By Appointment" : index % 13 === 0 ? "Closed" : "Open",
-      openingHours: ["Monday to Thursday: 10:00 - 18:00", "Friday to Saturday: 10:00 - 21:00", "Sunday: 10:00 - 16:00"],
+      openingStatus: openingStatusFor(index),
+      openingHours: [
+        { day: "Monday to Thursday", open: "10:00", close: "18:00" },
+        { day: "Friday to Saturday", open: "10:00", close: "21:00" },
+        { day: "Sunday", open: "10:00", close: "16:00" },
+      ],
+      timezone: "Africa/Johannesburg",
+      scoreBreakdown: scoreBreakdownFor(category, rating, index),
       coordinates: { lat: -33.9249 + (index % 7) * 0.18, lng: 18.4241 + (index % 5) * 0.24 },
       website: "https://southernluxe.example/concierge",
       phone: "+27 21 000 0000",

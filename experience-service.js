@@ -42,7 +42,7 @@
       const matchesRegion = !filters.region || experience.region === filters.region || experience.location.includes(filters.region);
       const matchesPrice = !filters.priceTier || filters.priceTier === "all" || experience.priceTier === filters.priceTier;
       const matchesRating = !filters.rating || experience.rating >= Number(filters.rating);
-      const matchesOpen = !filters.openOnly || experience.openingStatus === "Open";
+      const matchesOpen = !filters.openOnly || experience.openingStatus === "open" || experience.openingStatus === "Open";
       const matchesFeature = !filters.feature || experience.features.includes(filters.feature) || experience.badges.includes(filters.feature);
       return matchesCategory && matchesQuery && matchesProvince && matchesRegion && matchesPrice && matchesRating && matchesOpen && matchesFeature;
     });

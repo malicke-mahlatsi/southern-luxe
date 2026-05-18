@@ -169,6 +169,71 @@ function renderPills(items, className = "badge-pills") {
   return `<div class="${className}">${items.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div>`;
 }
 
+function currentOpeningHours(experience) {
+  const hours = Array.isArray(experience.openingHours) ? experience.openingHours : [];
+  if (!hours.length || typeof hours[0] === "string") return null;
+  const day = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: experience.timezone || "Africa/Johannesburg" }).format(new Date());
+  return hours.find((item) => {
+    const label = item.day.toLowerCase();
+    if (label.includes(day.toLowerCase())) return true;
+    if (label.includes("monday to thursday")) return ["Monday", "Tuesday", "Wednesday", "Thursday"].includes(day);
+    if (label.includes("friday to saturday")) return ["Friday", "Saturday"].includes(day);
+    return false;
+  });
+}
+
+function statusMeta(experience) {
+  const status = String(experience.openingStatus || "open").toLowerCase();
+  if (status === "closed") return { className: "closed", label: "Closed" };
+  if (status === "appointment" || status === "by appointment") return { className: "appointment", label: "By appointment" };
+  if (status === "seasonal") return { className: "seasonal", label: "Seasonal" };
+  const today = currentOpeningHours(experience);
+  return { className: "open", label: today?.close ? `Open until ${today.close}` : "Open now" };
+}
+
+function renderStatusPill(experience, extraClass = "") {
+  const meta = statusMeta(experience);
+  return `<span class="status-pill is-${meta.className} ${extraClass}" aria-label="Experience status: ${escapeHtml(meta.label)}"><span class="status-dot"></span>${escapeHtml(meta.label)}</span>`;
+}
+
+function formatOpeningHours(experience) {
+  const hours = Array.isArray(experience.openingHours) ? experience.openingHours : [];
+  if (!hours.length) return "Hours prepared for concierge confirmation.";
+  return hours
+    .map((item) => (typeof item === "string" ? escapeHtml(item) : `${escapeHtml(item.day)}: ${escapeHtml(item.open)} - ${escapeHtml(item.close)}`))
+    .join("<br>");
+}
+
+function renderScoreBars(experience) {
+  const labels = {
+    service: "Service",
+    setting: "Setting",
+    design: "Design",
+    value: "Value",
+    experience: "Experience",
+    food: "Food",
+    wellness: "Wellness",
+    conservation: "Conservation",
+  };
+  const breakdown = experience.scoreBreakdown || {};
+  const ordered = ["service", "setting", "design", "food", "experience", "wellness", "conservation", "value"].filter((key) => breakdown[key]);
+  return `
+    <div class="score-bars" aria-label="Southern Luxe score breakdown">
+      ${ordered
+        .map((key, index) => {
+          const score = Math.max(0, Math.min(100, Number(breakdown[key]) || 0));
+          return `
+            <div class="score-row" style="--score: ${score}%; --delay: ${index * 80}ms">
+              <div><span>${labels[key]}</span><strong>${(score / 10).toFixed(1)}</strong></div>
+              <i><b></b></i>
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
 function renderSaveButton(experience, extraClass = "") {
   const saved = state.saved.has(experience.id);
   return `
@@ -187,13 +252,14 @@ function renderExperienceCard(experience, mode = "grid") {
       </a>
       ${renderSaveButton(experience)}
       <div class="experience-body">
-        <div class="eyebrow">${escapeHtml(experience.subcategory)} · ${escapeHtml(experience.priceTier)}</div>
+        <div class="eyebrow">${escapeHtml(experience.subcategory)} &middot; ${escapeHtml(experience.priceTier)}</div>
         <h3><a href="${detailRoute(experience)}" data-route="${detailRoute(experience)}">${escapeHtml(experience.name)}</a></h3>
         <p>${escapeHtml(experience.shortDescription)}</p>
         <div class="meta-line">
           <span>${escapeHtml(experience.location)}</span>
           <span>${experience.reviewCount.toLocaleString()} reviews</span>
         </div>
+        <div class="card-meta-row">${renderStatusPill(experience)}<span class="price-chip">${escapeHtml(experience.priceTier)}</span></div>
         ${renderPills(experience.badges.slice(0, 3))}
       </div>
     </article>
@@ -224,7 +290,7 @@ function renderFooter() {
         )
         .join("")}
       <div class="footer-bottom">
-        <span>© 2026 Southern Luxe</span>
+        <span>&copy; 2026 Southern Luxe</span>
         <a href="/" data-route="/">Terms</a>
         <a href="/" data-route="/">Privacy</a>
       </div>
@@ -285,7 +351,7 @@ function renderHomeShowcase() {
               <article class="place-card showcase-card single-showcase-card hover-expand-card ${isActive ? "is-active" : "is-collapsed"}" data-slide="${index}" tabindex="0" role="button" aria-current="${isActive ? "true" : "false"}" aria-label="${isActive ? "Current recommendation" : "Preview recommendation"} ${index + 1}: ${escapeHtml(place.name)}">
                 <div class="place-media" style="--image: url('${place.image}')">
                   <div class="showcase-media-top">
-                    <span class="showcase-tagline">${escapeHtml(place.openingStatus)}. ${escapeHtml(place.location)}.</span>
+                    <span class="showcase-tagline">${escapeHtml(statusMeta(place).label)}. ${escapeHtml(place.location)}.</span>
                     ${renderSaveButton(place)}
                   </div>
                   <div class="collapsed-preview" aria-hidden="true">
@@ -416,9 +482,10 @@ function renderDetailPage(slug) {
         <div class="detail-image" style="--image: url('${experience.image}')"></div>
         <div class="detail-thumbs">${experience.gallery.map((image) => `<span style="--image: url('${image}')"></span>`).join("")}</div>
         <div class="detail-title">
-          <span class="eyebrow">${escapeHtml(experience.subcategory)} · ${escapeHtml(experience.openingStatus)}</span>
+          <span class="eyebrow">${escapeHtml(experience.subcategory)} &middot; ${escapeHtml(categoryMeta[experience.category].title)}</span>
           <h1>${escapeHtml(experience.name)}</h1>
-          <p>${escapeHtml(experience.location)} · ${escapeHtml(experience.province)}</p>
+          <p>${escapeHtml(experience.location)} &middot; ${escapeHtml(experience.province)}</p>
+          <div class="detail-status-row">${renderStatusPill(experience, "is-detail")}<span class="rating detail-rating">${experience.rating.toFixed(1)}</span></div>
           ${renderPills([...experience.badges, experience.priceTier].slice(0, 5))}
           <div class="detail-actions">${renderSaveButton(experience, "detail-save")}<button class="platform-outline" data-share="${experience.slug}">Share</button></div>
         </div>
@@ -427,12 +494,12 @@ function renderDetailPage(slug) {
       <section class="detail-grid">
         <div class="detail-main">
           <div class="glass-panel detail-card"><h2>About</h2><p>${escapeHtml(experience.longDescription)}</p><ul>${experience.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
-          <div class="glass-panel detail-card"><h2>Experience Details</h2>${renderPills(experience.features.concat(experience.badges))}<dl><dt>Region</dt><dd>${escapeHtml(experience.region)}</dd><dt>Best for</dt><dd>${escapeHtml(experience.features.slice(0, 3).join(", "))}</dd><dt>Hours</dt><dd>${experience.openingHours.map(escapeHtml).join("<br>")}</dd></dl></div>
+          <div class="glass-panel detail-card"><h2>Experience Details</h2>${renderPills(experience.features.concat(experience.badges))}<dl><dt>Status</dt><dd>${renderStatusPill(experience)}</dd><dt>Region</dt><dd>${escapeHtml(experience.region)}</dd><dt>Best for</dt><dd>${escapeHtml(experience.features.slice(0, 3).join(", "))}</dd><dt>Hours</dt><dd>${formatOpeningHours(experience)}</dd></dl></div>
           <div class="glass-panel detail-card"><h2>Reviews</h2>${experience.reviews.map((review) => `<blockquote><strong>${escapeHtml(review.author)}</strong><span>${review.score}/10</span><p>${escapeHtml(review.text)}</p></blockquote>`).join("")}</div>
           <div class="glass-panel detail-card"><h2>FAQs</h2>${experience.faqs.map((faq) => `<details><summary>${escapeHtml(faq.question)}</summary><p>${escapeHtml(faq.answer)}</p></details>`).join("")}</div>
         </div>
         <aside class="detail-side">
-          <div class="glass-panel score-card"><span>${(experience.rating * 2).toFixed(1)}</span><strong>Southern Luxe Score</strong><p>${experience.reviewCount.toLocaleString()} review signals prepared for live integration.</p><div><label>Service<i style="--score:92%"></i></label><label>Setting<i style="--score:96%"></i></label><label>Design<i style="--score:90%"></i></label><label>Value<i style="--score:84%"></i></label></div></div>
+          <div class="glass-panel score-card"><span>${(experience.rating * 2).toFixed(1)}</span><strong>Southern Luxe Score</strong><p>${experience.reviewCount.toLocaleString()} review signals prepared for live integration.</p>${renderScoreBars(experience)}</div>
           <div class="glass-panel location-card"><h2>Location</h2><p>${escapeHtml(experience.address)}</p><div class="map-placeholder">Map preview</div><a class="primary-link" href="${experience.website}" target="_blank" rel="noreferrer">Plan with concierge</a><a href="tel:${experience.phone.replace(/\s/g, "")}">${escapeHtml(experience.phone)}</a></div>
         </aside>
       </section>
@@ -448,6 +515,7 @@ function renderSavedPage() {
   const selected = state.filters.feature || "all";
   const visible = selected === "all" ? savedItems : savedItems.filter((item) => item.category === selected);
   const counts = categories.slice(1).map((category) => [category, savedItems.filter((item) => item.category === category).length]);
+  const starterPicks = experiences.filter((item) => !state.saved.has(item.id)).slice(0, 3);
   dom.main.innerHTML = `
     <section class="platform-page saved-page">
       <div class="category-hero saved-hero glass-panel" style="--image: url('${(savedItems[0] || experiences[0]).image}')">
@@ -456,6 +524,7 @@ function renderSavedPage() {
       </div>
       <div class="feature-filter saved-tabs"><button data-saved-category="all" class="${selected === "all" ? "is-active" : ""}">All ${savedItems.length}</button>${counts.map(([category, count]) => `<button data-saved-category="${category}" class="${selected === category ? "is-active" : ""}">${categoryMeta[category].title} ${count}</button>`).join("")}</div>
       <section class="experience-grid">${visible.length ? visible.map((item) => renderExperienceCard(item)).join("") : `<div class="empty-state platform-empty"><h3>No saved experiences yet.</h3><p>Save restaurants, lodges, wine estates, and wellness escapes to build your personal concierge board.</p><a class="primary-link" href="/" data-route="/">Return to Explore</a></div>`}</section>
+      ${savedItems.length < 3 ? `<section class="related-section saved-recommendations"><div class="section-heading"><div><h2>Concierge Starters</h2><p>A few polished picks to begin your Southern Luxe collection.</p></div></div><div class="experience-grid">${starterPicks.map((item) => renderExperienceCard(item)).join("")}</div></section>` : ""}
     </section>
     ${renderFooter()}
   `;
@@ -535,6 +604,7 @@ document.addEventListener("click", (event) => {
   const filterToggle = event.target.closest("#filterToggle");
   const filterPanel = event.target.closest("#filterPanel");
   const filterApply = event.target.closest("#resultsButton");
+  const filterClose = event.target.closest("#closeFilters");
   const clearFilters = event.target.closest("#clearFilters, [data-clear-platform-filters]");
   const feature = event.target.closest("[data-feature]");
   const savedCategory = event.target.closest("[data-saved-category]");
@@ -585,7 +655,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  if (filterApply) {
+  if (filterApply || filterClose) {
     setFilterSheet(false);
     return;
   }
