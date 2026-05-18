@@ -188,7 +188,13 @@ function carouselClass(offset) {
   return offset < 0 ? "is-far-left" : "is-far-right";
 }
 
-function moveCarousel(direction, total = filteredListings().length) {
+function showcaseListings(places = filteredListings()) {
+  if (!places.length) return [];
+  if (places.length > 1) return places;
+  return [places[0], ...listings.filter((listing) => listing.name !== places[0].name)];
+}
+
+function moveCarousel(direction, total = showcaseListings().length) {
   if (!total) return;
   state.carouselDirection = direction;
   state.carouselIndex = wrapIndex(state.carouselIndex + direction, total);
@@ -201,6 +207,7 @@ function showcaseServices(place) {
 
 function renderCards() {
   const places = filteredListings();
+  const showcasePlaces = showcaseListings(places);
   resultCount.textContent = `${places.length} curated places`;
   resultsButton.textContent = `Show ${places.length} results`;
 
@@ -215,43 +222,62 @@ function renderCards() {
     return;
   }
 
-  state.carouselIndex = wrapIndex(state.carouselIndex, places.length);
+  state.carouselIndex = wrapIndex(state.carouselIndex, showcasePlaces.length);
   cardsGrid.classList.add("is-carousel");
-  const activePlace = places[state.carouselIndex];
-  const services = showcaseServices(activePlace);
-
-  cardsGrid.innerHTML = `
-    <div class="clip-carousel-shell single-showcase-shell" aria-label="Southern Luxe recommendations carousel" aria-live="polite">
-      <div class="single-showcase-stage" data-direction="${state.carouselDirection > 0 ? "next" : "prev"}">
-        <article class="place-card showcase-card single-showcase-card is-active" data-slide="${state.carouselIndex}">
-          <div class="place-media" style="--image: url('${activePlace.image}')">
+  const galleryCards = showcasePlaces
+    .map((place, index) => {
+      const services = showcaseServices(place);
+      const isActive = index === state.carouselIndex;
+      return `
+        <article
+          class="place-card showcase-card single-showcase-card hover-expand-card ${isActive ? "is-active" : "is-collapsed"}"
+          data-slide="${index}"
+          tabindex="0"
+          role="button"
+          aria-current="${isActive ? "true" : "false"}"
+          aria-label="${isActive ? "Current recommendation" : "Preview recommendation"} ${index + 1}: ${place.name}"
+        >
+          <div class="place-media" style="--image: url('${place.image}')">
             <div class="showcase-media-top">
-              <span class="showcase-tagline">${activePlace.status}. ${activePlace.location}.</span>
-              <button class="save-card ${state.saved.has(activePlace.name) ? "is-saved" : ""}" data-save="${activePlace.name}" aria-label="Save ${activePlace.name}">
-                ${icon("icon-bookmark")}<span>${state.saved.has(activePlace.name) ? "Saved" : "Save"}</span>
+              <span class="showcase-tagline">${place.status}. ${place.location}.</span>
+              <button class="save-card ${state.saved.has(place.name) ? "is-saved" : ""}" data-save="${place.name}" aria-label="Save ${place.name}">
+                ${icon("icon-bookmark")}<span>${state.saved.has(place.name) ? "Saved" : "Save"}</span>
               </button>
+            </div>
+            <div class="collapsed-preview" aria-hidden="true">
+              <span>${String(index + 1).padStart(2, "0")}</span>
+              <strong>${place.name}</strong>
+              <em>${place.category}</em>
             </div>
           </div>
           <div class="place-body">
-            <span class="showcase-kicker">${activePlace.type}</span>
-            <h3>${activePlace.name}</h3>
-            <p>${activePlace.description}</p>
-            <button class="showcase-cta" type="button" data-view="${activePlace.name}">View experience</button>
+            <span class="showcase-kicker">${place.type}</span>
+            <h3>${place.name}</h3>
+            <p>${place.description}</p>
+            <button class="showcase-cta" type="button" data-view="${place.name}">View experience</button>
           </div>
           <div class="showcase-footer">
             <span>Southern Luxe</span>
             <div class="tags">${services.map((tag) => `<span>${tag}</span>`).join("")}</div>
           </div>
           <span class="badge">SA Select</span>
-          <span class="rating">${activePlace.rating.toFixed(1)}</span>
+          <span class="rating">${place.rating.toFixed(1)}</span>
         </article>
+      `;
+    })
+    .join("");
+
+  cardsGrid.innerHTML = `
+    <div class="clip-carousel-shell single-showcase-shell hover-expand-shell" aria-label="Southern Luxe recommendations carousel" aria-live="polite">
+      <div class="single-showcase-stage hover-expand-gallery" data-direction="${state.carouselDirection > 0 ? "next" : "prev"}">
+        ${galleryCards}
       </div>
       <div class="clip-carousel-controls carousel-navigator" aria-label="Carousel controls">
         <button class="clip-carousel-nav is-prev" type="button" data-carousel="prev" aria-label="Previous recommendation">
           ${icon("icon-arrow")}
         </button>
         <div class="clip-carousel-dots" aria-label="Choose recommendation">
-          ${places
+          ${showcasePlaces
             .map(
               (_, index) => `
             <button
@@ -530,6 +556,26 @@ cardsGrid.addEventListener("click", (event) => {
   renderCards();
 });
 
+cardsGrid.addEventListener("pointerover", (event) => {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const slide = event.target.closest("[data-slide]");
+  if (!slide || slide.classList.contains("is-active")) return;
+  if (slide.contains(event.relatedTarget)) return;
+  state.carouselDirection = Number(slide.dataset.slide) >= state.carouselIndex ? 1 : -1;
+  state.carouselIndex = Number(slide.dataset.slide);
+  renderCards();
+});
+
+cardsGrid.addEventListener("keydown", (event) => {
+  if (!["Enter", " "].includes(event.key)) return;
+  const slide = event.target.closest("[data-slide]");
+  if (!slide) return;
+  event.preventDefault();
+  state.carouselDirection = Number(slide.dataset.slide) >= state.carouselIndex ? 1 : -1;
+  state.carouselIndex = Number(slide.dataset.slide);
+  renderCards();
+});
+
 let carouselPaused = false;
 cardsGrid.addEventListener("mouseenter", () => {
   carouselPaused = true;
@@ -541,6 +587,7 @@ cardsGrid.addEventListener("mouseleave", () => {
 
 window.setInterval(() => {
   if (carouselPaused || document.body.classList.contains("intro-active")) return;
+  if (cardsGrid.querySelector(".hover-expand-gallery")) return;
   moveCarousel(1);
 }, 3600);
 

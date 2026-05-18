@@ -5234,3 +5234,266 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Southern Luxe controlled ExpandOnHover showcase gallery. */
+.directory-layout .hover-expand-shell {
+  width: min(100%, 1080px);
+}
+
+.directory-layout .single-showcase-shell.hover-expand-shell {
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2vw, 22px);
+}
+
+.hover-expand-gallery {
+  display: flex;
+  width: 100%;
+  min-height: clamp(500px, 42vw, 620px);
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(8px, 1vw, 13px);
+  overflow: hidden;
+  padding: 4px;
+}
+
+.cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
+.cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: flex;
+  width: auto;
+  min-width: 0;
+  min-height: clamp(496px, 41vw, 610px);
+  flex: 0 1 clamp(46px, 5vw, 70px);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  animation: none;
+  transition:
+    flex-basis 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    flex-grow 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 420ms var(--ease-out),
+    opacity 420ms var(--ease-out),
+    box-shadow 420ms var(--ease-out);
+}
+
+.cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+  flex: 1 1 clamp(430px, 43vw, 560px);
+  max-width: 590px;
+  cursor: default;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(226, 183, 95, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.hover-expand-card.is-collapsed {
+  filter: saturate(0.92) brightness(0.82);
+}
+
+.hover-expand-card.is-collapsed:hover,
+.hover-expand-card.is-collapsed:focus-visible {
+  filter: saturate(1.06) brightness(1);
+}
+
+.hover-expand-card:focus-visible {
+  outline: 2px solid rgba(242, 207, 117, 0.9);
+  outline-offset: 4px;
+}
+
+.cards-grid.is-carousel .hover-expand-card .place-media {
+  position: relative;
+  min-height: clamp(190px, 16vw, 240px);
+  flex: 0 0 clamp(190px, 16vw, 240px);
+  transition: flex-basis 680ms cubic-bezier(0.22, 1, 0.36, 1), filter 420ms var(--ease-out);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-media {
+  flex-basis: clamp(190px, 16vw, 240px);
+  filter: saturate(1.06) brightness(1.08);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-media::after {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.02), transparent 46%, rgba(0, 0, 0, 0.66)),
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.16), transparent 30%);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-collapsed .place-media {
+  flex: 1 1 100%;
+  min-height: 100%;
+  border-bottom: 0;
+}
+
+.hover-expand-card.is-collapsed .place-media::after {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.06), transparent 34%, rgba(0, 0, 0, 0.76)),
+    linear-gradient(90deg, rgba(2, 8, 14, 0.84), rgba(2, 8, 14, 0.16));
+}
+
+.collapsed-preview {
+  position: absolute;
+  inset: auto 10px 18px;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  color: #fffaf0;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.hover-expand-card.is-collapsed .collapsed-preview {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.collapsed-preview span {
+  color: rgba(242, 207, 117, 0.9);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.collapsed-preview strong {
+  max-width: 10ch;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.45vw, 23px);
+  line-height: 0.98;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.collapsed-preview em {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.hover-expand-card.is-collapsed .showcase-media-top,
+.hover-expand-card.is-collapsed .place-body,
+.hover-expand-card.is-collapsed .showcase-footer,
+.hover-expand-card.is-collapsed > .badge,
+.hover-expand-card.is-collapsed > .rating {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hover-expand-card.is-active .showcase-media-top,
+.hover-expand-card.is-active .place-body,
+.hover-expand-card.is-active .showcase-footer,
+.hover-expand-card.is-active > .badge,
+.hover-expand-card.is-active > .rating {
+  opacity: 1;
+  transition: opacity 360ms ease 160ms;
+}
+
+.hover-expand-card.is-active .collapsed-preview {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-body {
+  min-width: 0;
+}
+
+.hover-expand-card.is-active > .badge,
+.hover-expand-card.is-active > .rating {
+  top: clamp(166px, 14vw, 212px);
+}
+
+@media (max-width: 1180px) {
+  .directory-layout .hover-expand-shell {
+    width: min(100%, 980px);
+  }
+
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+    flex-basis: clamp(42px, 4.6vw, 60px);
+  }
+
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+    flex-basis: clamp(400px, 48vw, 540px);
+  }
+}
+
+@media (max-width: 920px) {
+  .hover-expand-gallery {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-height: clamp(520px, 72vw, 620px);
+    padding: 4px 4px 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hover-expand-gallery::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+    flex: 0 0 clamp(54px, 11vw, 76px);
+    min-height: clamp(510px, 72vw, 620px);
+    scroll-snap-align: center;
+  }
+
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+    flex-basis: min(82vw, 520px);
+  }
+
+  .collapsed-preview strong,
+  .collapsed-preview em {
+    writing-mode: vertical-rl;
+  }
+}
+
+@media (max-width: 560px) {
+  .directory-layout .hover-expand-shell {
+    width: 100%;
+  }
+
+  .hover-expand-gallery {
+    min-height: 560px;
+    gap: 8px;
+  }
+
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+    flex-basis: 48px;
+    min-height: 560px;
+    border-radius: 28px;
+  }
+
+  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+    flex-basis: min(86vw, 360px);
+  }
+
+  .collapsed-preview {
+    inset-inline: 7px;
+  }
+
+  .collapsed-preview strong {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-expand-card,
+  .hover-expand-card *,
+  .collapsed-preview {
+    transition: none !important;
+  }
+}
