@@ -4844,8 +4844,8 @@ h1 {
   top: auto;
   z-index: 4;
   display: grid;
-  grid-template-columns: minmax(240px, 1.45fr) minmax(180px, 0.75fr) minmax(180px, 0.75fr) minmax(112px, auto) minmax(150px, auto);
-  gap: 14px;
+  grid-template-columns: minmax(220px, 1.05fr) minmax(220px, 1.05fr) minmax(126px, 0.55fr) minmax(154px, 0.62fr);
+  gap: 14px 16px;
   align-items: end;
   width: 100%;
   max-height: none;
@@ -4880,19 +4880,31 @@ h1 {
   border: 0;
 }
 
+.directory-layout .filter-panel .panel-title + .filter-group {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: end;
+}
+
+.directory-layout .filter-panel .panel-title + .filter-group > label {
+  grid-column: 1 / -1;
+}
+
 .directory-layout .filter-panel .filter-group > label {
   margin-bottom: 9px;
 }
 
 .directory-layout .filter-panel input[type="search"] {
   height: 44px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   border-radius: 999px;
 }
 
 .directory-layout .filter-panel .check-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   overflow: visible;
   padding-bottom: 2px;
@@ -4904,13 +4916,16 @@ h1 {
 }
 
 .directory-layout .filter-panel .check-list label {
-  flex: 0 0 auto;
+  min-width: 0;
   min-height: 38px;
+  justify-content: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid rgba(226, 183, 95, 0.18);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.045);
+  white-space: nowrap;
+  font-size: clamp(12px, 0.95vw, 14px);
 }
 
 .directory-layout .filter-panel .check-list span {
@@ -4944,6 +4959,48 @@ h1 {
   min-height: 46px;
   align-self: end;
   white-space: nowrap;
+}
+
+.cards-grid.is-carousel .single-showcase-card .showcase-footer,
+.single-showcase-card .showcase-footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  align-items: center;
+  margin: auto 0 0;
+  padding: clamp(14px, 1.7vw, 20px) clamp(18px, 2.8vw, 32px);
+  overflow: hidden;
+}
+
+.single-showcase-card .showcase-footer > span {
+  min-width: 0;
+  font-size: clamp(12px, 0.85vw, 14px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.single-showcase-card .showcase-footer .tags {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.single-showcase-card .showcase-footer .tags span {
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid rgba(226, 183, 95, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: clamp(10px, 0.8vw, 12px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.single-showcase-card .showcase-footer .tags span + span::before {
+  display: none;
 }
 
 .directory-layout .cards-grid {
@@ -5032,7 +5089,15 @@ h1 {
   }
 
   .directory-layout .filter-panel {
-    grid-template-columns: minmax(220px, 1.3fr) minmax(170px, 0.8fr) minmax(170px, 0.8fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .directory-layout .filter-panel .panel-title + .filter-group {
+    grid-template-columns: 1fr;
+  }
+
+  .directory-layout .filter-panel .check-list {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   }
 
   .directory-layout .filter-panel .switch-row,
@@ -5118,6 +5183,18 @@ h1 {
   .directory-layout .cards-grid.is-carousel .single-showcase-card {
     width: 100%;
     min-height: 560px;
+  }
+
+  .cards-grid.is-carousel .single-showcase-card .showcase-footer,
+  .single-showcase-card .showcase-footer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-inline: 18px;
+  }
+
+  .single-showcase-card .showcase-footer .tags {
+    justify-content: flex-start;
   }
 
   .directory-layout .commerce-panel {
