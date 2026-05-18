@@ -741,11 +741,11 @@ document.addEventListener("click", (event) => {
   const rating = event.target.closest("#ratingFilter button");
   if (price) {
     state.filters.priceTier = price.dataset.price.toLowerCase();
-    renderHome();
+    renderRoute({ preserveScroll: true });
   }
   if (rating) {
     state.filters.rating = Number(rating.dataset.rating);
-    renderHome();
+    renderRoute({ preserveScroll: true });
   }
 });
 

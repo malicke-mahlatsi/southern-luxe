@@ -7780,3 +7780,9 @@ body {
     animation: none;
   }
 }
+
+/* The editorial collection rail is above the fold and should never depend on the reveal observer. */
+.feature-strip .collection-card,
+.feature-strip .collection-card.is-visible {
+  opacity: 1;
+}
