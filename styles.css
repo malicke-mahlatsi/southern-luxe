@@ -4311,3 +4311,132 @@ h1 {
     max-width: calc(100% - 92px);
   }
 }
+
+/* Step 1: restore the editorial collection track with moving, lightly rotated frames. */
+.feature-strip {
+  overflow: hidden;
+}
+
+.feature-strip .collection-row {
+  --collection-gap: clamp(18px, 2.2vw, 30px);
+  display: flex !important;
+  grid-template-columns: none !important;
+  width: max-content;
+  gap: var(--collection-gap);
+  margin-top: clamp(22px, 2.5vw, 36px);
+  padding: 18px clamp(26px, 4vw, 56px) 28px;
+  overflow: visible;
+  animation: collectionMarquee 48s linear infinite;
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  will-change: transform;
+}
+
+.feature-strip:hover .collection-row,
+.feature-strip:focus-within .collection-row {
+  animation-play-state: paused;
+}
+
+.feature-strip .collection-card[aria-hidden="true"] {
+  display: flex;
+}
+
+.feature-strip .collection-card {
+  --tilt: 0deg;
+  --lift: 0px;
+  flex: 0 0 clamp(218px, 18vw, 286px);
+  grid-column: auto !important;
+  min-height: clamp(212px, 18vw, 286px);
+  padding: clamp(18px, 1.65vw, 24px);
+  border-radius: 22px;
+  animation:
+    collectionAura 14s ease-in-out infinite alternate,
+    collectionFloatTilt 8s ease-in-out infinite alternate;
+  transform: translate3d(0, var(--lift), 0) rotate(var(--tilt));
+  transform-origin: center 82%;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.feature-strip .collection-card:nth-child(5n + 1) {
+  --tilt: -2.4deg;
+  --lift: 7px;
+}
+
+.feature-strip .collection-card:nth-child(5n + 2) {
+  --tilt: 1.7deg;
+  --lift: -8px;
+}
+
+.feature-strip .collection-card:nth-child(5n + 3) {
+  --tilt: -0.9deg;
+  --lift: 3px;
+}
+
+.feature-strip .collection-card:nth-child(5n + 4) {
+  --tilt: 2.2deg;
+  --lift: -4px;
+}
+
+.feature-strip .collection-card:nth-child(5n + 5) {
+  --tilt: -1.5deg;
+  --lift: 5px;
+}
+
+.feature-strip .collection-card:hover {
+  filter: saturate(1.12) contrast(1.05);
+}
+
+@keyframes collectionFloatTilt {
+  0% {
+    transform: translate3d(0, calc(var(--lift) - 4px), 0) rotate(calc(var(--tilt) - 0.35deg));
+  }
+
+  100% {
+    transform: translate3d(0, calc(var(--lift) + 5px), 0) rotate(calc(var(--tilt) + 0.35deg));
+  }
+}
+
+@media (max-width: 920px) {
+  .feature-strip .collection-row {
+    width: 100%;
+    overflow-x: auto;
+    animation: none;
+    mask-image: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .feature-strip .collection-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feature-strip .collection-card[aria-hidden="true"] {
+    display: none;
+  }
+
+  .feature-strip .collection-card {
+    flex-basis: clamp(224px, 39vw, 292px);
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .feature-strip .collection-row {
+    margin-inline: -6px;
+    padding: 14px 6px 24px;
+  }
+
+  .feature-strip .collection-card {
+    flex-basis: min(72vw, 250px);
+    min-height: 196px;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-strip .collection-row,
+  .feature-strip .collection-card {
+    animation: none !important;
+  }
+}
