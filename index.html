@@ -260,53 +260,6 @@
         </section>
 
         <section class="directory-layout" aria-label="Southern Luxe directory">
-          <aside class="filter-panel" id="filterPanel" aria-label="Directory filters">
-            <div class="panel-title">
-              <strong>Filters</strong>
-              <button id="clearFilters">Clear all</button>
-            </div>
-
-            <div class="filter-group">
-              <label>Location</label>
-              <input id="locationInput" type="search" placeholder="Search regions or cities..." />
-              <div class="check-list">
-                <label><input type="checkbox" value="Cape Town" /> Cape Town <span>412</span></label>
-                <label><input type="checkbox" value="Franschhoek" /> Franschhoek <span>186</span></label>
-                <label><input type="checkbox" value="Johannesburg" /> Johannesburg <span>312</span></label>
-                <label><input type="checkbox" value="Durban" /> Durban <span>98</span></label>
-                <label><input type="checkbox" value="Kruger" /> Kruger <span>76</span></label>
-              </div>
-            </div>
-
-            <div class="filter-group">
-              <label>Price Range</label>
-              <div class="segmented" id="priceFilter">
-                <button data-price="All" class="is-active">All</button>
-                <button data-price="$">$</button>
-                <button data-price="$$">$$</button>
-                <button data-price="$$$">$$$</button>
-                <button data-price="$$$$">$$$$</button>
-              </div>
-            </div>
-
-            <div class="filter-group">
-              <label>Minimum Rating</label>
-              <div class="segmented" id="ratingFilter">
-                <button data-rating="0" class="is-active">Any</button>
-                <button data-rating="4">4.0+</button>
-                <button data-rating="4.5">4.5+</button>
-                <button data-rating="4.8">4.8+</button>
-              </div>
-            </div>
-
-            <label class="switch-row">
-              <span>Open now</span>
-              <input id="openOnly" type="checkbox" />
-            </label>
-
-            <button class="primary-wide liquid-metal" id="resultsButton">Show places</button>
-          </aside>
-
           <section class="listing-zone">
             <div class="listing-toolbar">
               <div>
@@ -325,44 +278,81 @@
               </div>
             </div>
 
+            <aside class="filter-panel" id="filterPanel" aria-label="Directory filters">
+              <div class="panel-title">
+                <strong>Filters</strong>
+                <button id="clearFilters">Clear all</button>
+              </div>
+
+              <div class="filter-group">
+                <label>Location</label>
+                <input id="locationInput" type="search" placeholder="Search regions or cities..." />
+                <div class="check-list">
+                  <label><input type="checkbox" value="Cape Town" /> Cape Town <span>412</span></label>
+                  <label><input type="checkbox" value="Franschhoek" /> Franschhoek <span>186</span></label>
+                  <label><input type="checkbox" value="Johannesburg" /> Johannesburg <span>312</span></label>
+                  <label><input type="checkbox" value="Durban" /> Durban <span>98</span></label>
+                  <label><input type="checkbox" value="Kruger" /> Kruger <span>76</span></label>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label>Price Range</label>
+                <div class="segmented" id="priceFilter">
+                  <button data-price="All" class="is-active">All</button>
+                  <button data-price="$">$</button>
+                  <button data-price="$$">$$</button>
+                  <button data-price="$$$">$$$</button>
+                  <button data-price="$$$$">$$$$</button>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label>Minimum Rating</label>
+                <div class="segmented" id="ratingFilter">
+                  <button data-rating="0" class="is-active">Any</button>
+                  <button data-rating="4">4.0+</button>
+                  <button data-rating="4.5">4.5+</button>
+                  <button data-rating="4.8">4.8+</button>
+                </div>
+              </div>
+
+              <label class="switch-row">
+                <span>Open now</span>
+                <input id="openOnly" type="checkbox" />
+              </label>
+
+              <button class="primary-wide liquid-metal" id="resultsButton">Show places</button>
+            </aside>
+
             <div class="cards-grid" id="cardsGrid"></div>
 
-            <article class="sponsored-wide metal-panel">
-              <div class="sponsor-image"></div>
-              <div>
+            <aside class="commerce-panel" aria-label="Southern Luxe partner highlights">
+              <article class="ad-card image-ad metal-panel">
                 <span>Sponsored</span>
-                <h3>One&Only Cape Town</h3>
-                <p>Waterfront luxury with Table Mountain views, private marina access, and elevated dining.</p>
-              </div>
-              <a href="#">Discover more <svg><use href="#icon-arrow"></use></svg></a>
-            </article>
+                <h3>Feature your venue</h3>
+                <p>Reach high-value travellers and grow your bookings with priority visibility.</p>
+                <button>Advertise with us <svg><use href="#icon-arrow"></use></svg></button>
+              </article>
+
+              <article class="ad-card metal-panel">
+                <span>Business Spotlight</span>
+                <h3>The Silo Hotel</h3>
+                <p>Iconic design, unmatched views, and a new perspective on Cape Town.</p>
+                <button>View profile <svg><use href="#icon-arrow"></use></svg></button>
+              </article>
+
+              <article class="ad-card select-card metal-panel">
+                <span>SA Select</span>
+                <h3>Why Southern Luxe?</h3>
+                <ul>
+                  <li>Handpicked by local experts</li>
+                  <li>Inspected for quality</li>
+                  <li>Loved by travellers</li>
+                </ul>
+              </article>
+            </aside>
           </section>
-
-          <aside class="commerce-panel">
-            <article class="ad-card image-ad metal-panel">
-              <span>Sponsored</span>
-              <h3>Feature your venue</h3>
-              <p>Reach high-value travellers and grow your bookings with priority visibility.</p>
-              <button>Advertise with us <svg><use href="#icon-arrow"></use></svg></button>
-            </article>
-
-            <article class="ad-card metal-panel">
-              <span>Business Spotlight</span>
-              <h3>The Silo Hotel</h3>
-              <p>Iconic design, unmatched views, and a new perspective on Cape Town.</p>
-              <button>View profile <svg><use href="#icon-arrow"></use></svg></button>
-            </article>
-
-            <article class="ad-card select-card metal-panel">
-              <span>SA Select</span>
-              <h3>Why Southern Luxe?</h3>
-              <ul>
-                <li>Handpicked by local experts</li>
-                <li>Inspected for quality</li>
-                <li>Loved by travellers</li>
-              </ul>
-            </article>
-          </aside>
         </section>
       </main>
 
