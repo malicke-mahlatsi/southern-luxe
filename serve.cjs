@@ -27,7 +27,9 @@ http
       return;
     }
 
-    fs.readFile(filePath, (error, data) => {
+    const readPath = fs.existsSync(filePath) && fs.statSync(filePath).isFile() ? filePath : path.join(root, "index.html");
+
+    fs.readFile(readPath, (error, data) => {
       if (error) {
         response.writeHead(404);
         response.end("Not found");
@@ -35,7 +37,7 @@ http
       }
 
       response.writeHead(200, {
-        "Content-Type": types[path.extname(filePath)] || "application/octet-stream",
+        "Content-Type": types[path.extname(readPath)] || "application/octet-stream",
       });
       response.end(data);
     });
