@@ -1411,7 +1411,7 @@ body.intro-active .app-shell {
 .intro-screen {
   position: fixed;
   inset: 0;
-  z-index: 160;
+  z-index: 320;
   display: grid;
   place-items: center;
   overflow: hidden;

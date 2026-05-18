@@ -118,14 +118,13 @@ function setNavExpanded(expanded, options = {}) {
 }
 
 function enterSite() {
-  if (!document.body.classList.contains("intro-active")) return;
-  document.body.classList.add("intro-exiting");
-  window.sessionStorage.setItem("southern-luxe-entered", "true");
-  window.setTimeout(() => {
-    document.body.classList.remove("intro-active", "intro-exiting");
-    dom.introScreen.setAttribute("aria-hidden", "true");
-    window.scrollTo(0, 0);
-  }, 780);
+  if (typeof window.southernLuxeEnter === "function") {
+    window.southernLuxeEnter();
+    return;
+  }
+  document.body.classList.remove("intro-active", "intro-exiting");
+  dom.introScreen.setAttribute("aria-hidden", "true");
+  window.scrollTo(0, 0);
 }
 
 function updateNavigation() {
@@ -811,6 +810,7 @@ dom.brandToggle.addEventListener("click", (event) => {
   setNavExpanded(true, { locked: true });
 });
 dom.introEnter.addEventListener("click", enterSite);
+dom.introScreen.addEventListener("click", enterSite);
 window.addEventListener("popstate", renderRoute);
 window.addEventListener("load", () => window.setTimeout(() => document.body.classList.remove("is-loading"), 450));
 window.addEventListener("resize", () => {
@@ -819,8 +819,4 @@ window.addEventListener("resize", () => {
 
 setThemeButton();
 setNavExpanded(true, { locked: true });
-if (window.sessionStorage.getItem("southern-luxe-entered") === "true") {
-  document.body.classList.remove("intro-active", "intro-exiting");
-  dom.introScreen.setAttribute("aria-hidden", "true");
-}
 renderRoute();
