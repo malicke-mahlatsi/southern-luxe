@@ -5236,6 +5236,14 @@ h1 {
 }
 
 /* Southern Luxe controlled ExpandOnHover showcase gallery. */
+.directory-layout {
+  --southern-showcase-height: clamp(470px, 48vh, 520px);
+  --southern-showcase-active-width: clamp(420px, 34vw, 520px);
+  --southern-showcase-collapsed-width: clamp(48px, 4.5vw, 68px);
+  --southern-showcase-gap: clamp(8px, 0.8vw, 14px);
+  --southern-showcase-media: clamp(162px, 14vw, 204px);
+}
+
 .directory-layout .hover-expand-shell {
   width: min(100%, 1080px);
 }
@@ -5243,16 +5251,17 @@ h1 {
 .directory-layout .single-showcase-shell.hover-expand-shell {
   display: grid;
   justify-items: center;
-  gap: clamp(14px, 2vw, 22px);
+  gap: clamp(12px, 1.6vw, 20px);
 }
 
 .hover-expand-gallery {
   display: flex;
   width: 100%;
-  min-height: clamp(500px, 42vw, 620px);
+  height: var(--southern-showcase-height);
+  min-height: 0;
   align-items: stretch;
   justify-content: center;
-  gap: clamp(8px, 1vw, 13px);
+  gap: var(--southern-showcase-gap);
   overflow: hidden;
   padding: 4px;
 }
@@ -5264,9 +5273,11 @@ h1 {
   left: auto;
   display: flex;
   width: auto;
+  height: var(--southern-showcase-height);
   min-width: 0;
-  min-height: clamp(496px, 41vw, 610px);
-  flex: 0 1 clamp(46px, 5vw, 70px);
+  min-height: 0;
+  max-height: var(--southern-showcase-height);
+  flex: 0 1 var(--southern-showcase-collapsed-width);
   overflow: hidden;
   cursor: pointer;
   opacity: 1;
@@ -5282,8 +5293,8 @@ h1 {
 }
 
 .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-  flex: 1 1 clamp(430px, 43vw, 560px);
-  max-width: 590px;
+  flex: 1 1 var(--southern-showcase-active-width);
+  max-width: 520px;
   cursor: default;
   box-shadow:
     0 34px 90px rgba(0, 0, 0, 0.42),
@@ -5307,13 +5318,18 @@ h1 {
 
 .cards-grid.is-carousel .hover-expand-card .place-media {
   position: relative;
-  min-height: clamp(190px, 16vw, 240px);
-  flex: 0 0 clamp(190px, 16vw, 240px);
+  height: var(--southern-showcase-media);
+  min-height: var(--southern-showcase-media);
+  max-height: var(--southern-showcase-media);
+  flex: 0 0 var(--southern-showcase-media);
+  overflow: hidden;
   transition: flex-basis 680ms cubic-bezier(0.22, 1, 0.36, 1), filter 420ms var(--ease-out);
 }
 
 .cards-grid.is-carousel .hover-expand-card.is-active .place-media {
-  flex-basis: clamp(190px, 16vw, 240px);
+  height: var(--southern-showcase-media);
+  max-height: var(--southern-showcase-media);
+  flex-basis: var(--southern-showcase-media);
   filter: saturate(1.06) brightness(1.08);
 }
 
@@ -5406,34 +5422,75 @@ h1 {
 
 .cards-grid.is-carousel .hover-expand-card.is-active .place-body {
   min-width: 0;
+  padding: clamp(17px, 1.5vw, 22px) clamp(20px, 1.8vw, 26px) 0;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-body h3 {
+  max-width: 13ch;
+  font-size: clamp(26px, 2.05vw, 34px);
+  line-height: 1.02;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-body p {
+  max-width: 33ch;
+  margin-top: 10px;
+  font-size: clamp(12px, 0.82vw, 14px);
+  line-height: 1.42;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-kicker {
+  margin-bottom: 8px;
+  font-size: clamp(10px, 0.76vw, 12px);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-cta {
+  min-height: 40px;
+  margin-top: 15px;
+  padding-inline: 18px;
+  font-size: clamp(11px, 0.78vw, 13px);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-footer {
+  gap: 10px;
+  padding: 12px clamp(20px, 1.8vw, 26px);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-footer > span,
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-footer .tags span {
+  font-size: clamp(10px, 0.72vw, 12px);
 }
 
 .hover-expand-card.is-active > .badge,
 .hover-expand-card.is-active > .rating {
-  top: clamp(166px, 14vw, 212px);
+  top: calc(var(--southern-showcase-media) - 32px);
 }
 
 @media (max-width: 1180px) {
+  .directory-layout {
+    --southern-showcase-height: clamp(460px, 52vh, 500px);
+    --southern-showcase-active-width: clamp(390px, 44vw, 500px);
+    --southern-showcase-collapsed-width: clamp(44px, 4.6vw, 60px);
+  }
+
   .directory-layout .hover-expand-shell {
     width: min(100%, 980px);
-  }
-
-  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
-  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-    flex-basis: clamp(42px, 4.6vw, 60px);
-  }
-
-  .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-    flex-basis: clamp(400px, 48vw, 540px);
   }
 }
 
 @media (max-width: 920px) {
+  .directory-layout {
+    --southern-showcase-height: clamp(460px, 58vw, 520px);
+    --southern-showcase-active-width: min(82vw, 500px);
+    --southern-showcase-collapsed-width: clamp(52px, 10vw, 74px);
+    --southern-showcase-media: clamp(158px, 26vw, 194px);
+  }
+
   .hover-expand-gallery {
     justify-content: flex-start;
     overflow-x: auto;
     overflow-y: hidden;
-    min-height: clamp(520px, 72vw, 620px);
+    height: var(--southern-showcase-height);
+    min-height: 0;
     padding: 4px 4px 12px;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -5445,13 +5502,14 @@ h1 {
 
   .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
   .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-    flex: 0 0 clamp(54px, 11vw, 76px);
-    min-height: clamp(510px, 72vw, 620px);
+    flex: 0 0 var(--southern-showcase-collapsed-width);
+    height: var(--southern-showcase-height);
+    min-height: 0;
     scroll-snap-align: center;
   }
 
   .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-    flex-basis: min(82vw, 520px);
+    flex-basis: var(--southern-showcase-active-width);
   }
 
   .collapsed-preview strong,
@@ -5461,24 +5519,33 @@ h1 {
 }
 
 @media (max-width: 560px) {
+  .directory-layout {
+    --southern-showcase-height: clamp(468px, 112vw, 520px);
+    --southern-showcase-active-width: min(86vw, 360px);
+    --southern-showcase-collapsed-width: 48px;
+    --southern-showcase-media: clamp(154px, 42vw, 188px);
+  }
+
   .directory-layout .hover-expand-shell {
     width: 100%;
   }
 
   .hover-expand-gallery {
-    min-height: 560px;
+    height: var(--southern-showcase-height);
+    min-height: 0;
     gap: 8px;
   }
 
   .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
   .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-    flex-basis: 48px;
-    min-height: 560px;
+    flex-basis: var(--southern-showcase-collapsed-width);
+    height: var(--southern-showcase-height);
+    min-height: 0;
     border-radius: 28px;
   }
 
   .cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
-    flex-basis: min(86vw, 360px);
+    flex-basis: var(--southern-showcase-active-width);
   }
 
   .collapsed-preview {
