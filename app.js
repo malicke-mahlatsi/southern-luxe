@@ -533,6 +533,8 @@ document.addEventListener("click", (event) => {
   const carouselDot = event.target.closest("[data-carousel-dot]");
   const slide = event.target.closest("[data-slide]");
   const filterToggle = event.target.closest("#filterToggle");
+  const filterPanel = event.target.closest("#filterPanel");
+  const filterApply = event.target.closest("#resultsButton");
   const clearFilters = event.target.closest("#clearFilters, [data-clear-platform-filters]");
   const feature = event.target.closest("[data-feature]");
   const savedCategory = event.target.closest("[data-saved-category]");
@@ -583,10 +585,21 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  if (filterApply) {
+    setFilterSheet(false);
+    return;
+  }
+
+  if (document.body.classList.contains("filters-open") && !filterPanel) {
+    setFilterSheet(false);
+    return;
+  }
+
   if (clearFilters) {
     state.query = "";
     dom.searchInput.value = "";
     resetFilters();
+    setFilterSheet(false);
     renderRoute({ preserveScroll: true });
     return;
   }
@@ -730,6 +743,9 @@ dom.brandToggle.addEventListener("click", (event) => {
 dom.introEnter.addEventListener("click", enterSite);
 window.addEventListener("popstate", renderRoute);
 window.addEventListener("load", () => window.setTimeout(() => document.body.classList.remove("is-loading"), 450));
+window.addEventListener("resize", () => {
+  if (!window.matchMedia("(max-width: 920px)").matches) setFilterSheet(false);
+});
 
 setThemeButton();
 setNavExpanded(true, { locked: true });

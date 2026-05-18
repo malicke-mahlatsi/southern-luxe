@@ -4112,15 +4112,6 @@ h1 {
     pointer-events: auto;
   }
 
-  body.filters-open::before {
-    position: fixed;
-    inset: 0;
-    z-index: 110;
-    background: rgba(0, 0, 0, 0.38);
-    backdrop-filter: blur(8px);
-    content: "";
-  }
-
   .listing-toolbar {
     grid-template-columns: 1fr;
   }
