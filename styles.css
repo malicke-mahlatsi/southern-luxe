@@ -6678,3 +6678,830 @@ body {
     font-size: 10px;
   }
 }
+
+/* Visual density refinement: slimmer controls, tighter rhythm, and app-like scale at 100% zoom. */
+:root {
+  --sl-page-max: 1120px;
+  --sl-wide-max: 1240px;
+  --sl-gutter: clamp(16px, 3vw, 36px);
+  --sl-section-gap-sm: clamp(22px, 2.8vw, 36px);
+  --sl-section-gap: clamp(32px, 4.4vw, 58px);
+  --sl-section-gap-lg: clamp(42px, 5.4vw, 72px);
+  --sl-card-gap: clamp(14px, 1.6vw, 22px);
+  --sl-card-pad-sm: clamp(12px, 1.2vw, 16px);
+  --sl-card-pad: clamp(15px, 1.6vw, 22px);
+  --sl-radius-card: clamp(16px, 1.6vw, 24px);
+  --sl-radius-panel: clamp(20px, 1.9vw, 30px);
+  --sl-control-height: clamp(36px, 3vw, 42px);
+  --sl-dock-height: clamp(48px, 4.4vw, 54px);
+  --sl-ui-font: -apple-system, BlinkMacSystemFont, "Inter", "Geist", "Segoe UI", sans-serif;
+}
+
+body {
+  font-family: var(--sl-ui-font);
+}
+
+.app-shell {
+  width: min(100% - var(--sl-gutter), var(--sl-wide-max));
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+.topbar.liquid-glass-nav {
+  width: min(100%, var(--sl-wide-max));
+  min-height: auto;
+  gap: clamp(6px, 0.8vw, 11px);
+  padding: clamp(10px, 1.1vw, 16px);
+  border-radius: clamp(22px, 2.2vw, 32px);
+}
+
+.topbar .brand {
+  gap: 10px;
+}
+
+.topbar .brand-mark {
+  width: clamp(38px, 3vw, 50px);
+  height: clamp(38px, 3vw, 50px);
+}
+
+.topbar .brand strong {
+  font-size: clamp(1rem, 1.2vw, 1.28rem);
+  line-height: 1;
+}
+
+.topbar .main-nav {
+  gap: clamp(6px, 0.8vw, 12px);
+}
+
+.topbar .nav-link {
+  min-height: var(--sl-control-height);
+  padding: 0 clamp(10px, 1vw, 16px);
+  gap: 8px;
+  font-size: clamp(0.72rem, 0.78vw, 0.88rem);
+}
+
+.topbar .nav-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.topbar .top-actions {
+  gap: 8px;
+}
+
+.topbar .icon-button,
+.topbar .profile-button {
+  width: clamp(36px, 2.8vw, 40px);
+  height: clamp(36px, 2.8vw, 40px);
+}
+
+.topbar.is-expanded .search-wrap,
+.topbar .search-wrap {
+  width: min(100%, 590px);
+  min-height: clamp(34px, 2.8vw, 40px);
+  padding: 0 14px;
+}
+
+.topbar .search-wrap input {
+  font-size: clamp(0.86rem, 0.95vw, 1rem);
+}
+
+.topbar .search-wrap kbd {
+  padding: 3px 9px;
+  font-size: 0.72rem;
+}
+
+.feature-strip {
+  min-height: 0;
+  margin-top: var(--sl-section-gap-sm);
+  padding: clamp(24px, 3vw, 38px);
+  border-radius: var(--sl-radius-panel);
+}
+
+.feature-strip .section-heading {
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+}
+
+.feature-strip .section-heading h1 {
+  font-size: clamp(2rem, 3.7vw, 3.7rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+.feature-strip .section-heading p {
+  font-size: clamp(0.88rem, 0.95vw, 1rem);
+}
+
+.feature-strip .collection-row {
+  min-height: clamp(220px, 22vw, 300px);
+  gap: clamp(14px, 1.7vw, 24px);
+}
+
+.feature-strip .collection-card {
+  width: clamp(190px, 18vw, 260px);
+  height: clamp(190px, 20vw, 260px);
+  min-height: 0;
+  padding: clamp(16px, 1.7vw, 22px);
+  border-radius: clamp(16px, 1.6vw, 24px);
+}
+
+.feature-strip .collection-card h2 {
+  font-size: clamp(1.2rem, 1.9vw, 1.8rem);
+  line-height: 1.02;
+}
+
+.feature-strip .collection-card p,
+.feature-strip .collection-card small {
+  font-size: clamp(0.68rem, 0.75vw, 0.78rem);
+}
+
+.directory-layout {
+  width: min(100%, var(--sl-page-max));
+  margin-top: var(--sl-section-gap);
+  --southern-showcase-height: clamp(420px, 43vh, 490px);
+  --southern-showcase-active-width: clamp(390px, 30vw, 460px);
+  --southern-showcase-collapsed-width: clamp(44px, 3.7vw, 58px);
+  --southern-showcase-gap: clamp(7px, 0.65vw, 11px);
+  --southern-showcase-media: clamp(142px, 12vw, 178px);
+}
+
+.directory-layout .listing-zone {
+  max-width: var(--sl-page-max);
+  gap: clamp(14px, 2vw, 26px);
+}
+
+.directory-layout .listing-toolbar h2 {
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  letter-spacing: -0.02em;
+}
+
+.listing-subtitle,
+.directory-layout .listing-toolbar p {
+  font-size: clamp(0.82rem, 0.86vw, 0.94rem);
+}
+
+.chip,
+.toolbar-actions button,
+.view-switch button,
+.feature-filter button,
+.platform-outline,
+.primary-link {
+  min-height: var(--sl-control-height);
+  padding-inline: clamp(12px, 1.2vw, 16px);
+  font-size: clamp(0.72rem, 0.78vw, 0.84rem);
+}
+
+.directory-layout .filter-panel {
+  grid-template-columns: minmax(200px, 1fr) minmax(190px, 1fr) minmax(116px, 0.52fr) minmax(136px, 0.58fr);
+  gap: 10px 12px;
+  padding: clamp(13px, 1.25vw, 18px);
+  border-radius: var(--sl-radius-card);
+}
+
+.directory-layout .filter-panel .panel-title strong {
+  font-size: clamp(0.86rem, 0.95vw, 1.04rem);
+}
+
+.directory-layout .filter-panel .filter-group > label {
+  margin-bottom: 6px;
+  font-size: clamp(0.66rem, 0.72vw, 0.78rem);
+  letter-spacing: 0.055em;
+}
+
+.directory-layout .filter-panel input[type="search"],
+.directory-layout .filter-panel .switch-row,
+.directory-layout .filter-panel .primary-wide {
+  height: var(--sl-control-height);
+  min-height: var(--sl-control-height);
+}
+
+.directory-layout .filter-panel input[type="search"] {
+  padding-inline: 14px;
+  font-size: clamp(0.82rem, 0.9vw, 0.96rem);
+}
+
+.directory-layout .filter-panel .check-list {
+  gap: 7px;
+}
+
+.directory-layout .filter-panel .check-list label {
+  min-height: 34px;
+  padding-inline: 9px;
+  font-size: clamp(0.72rem, 0.78vw, 0.82rem);
+}
+
+.directory-layout .filter-panel .segmented {
+  gap: 7px;
+}
+
+.directory-layout .filter-panel .segmented button {
+  min-height: 36px;
+  min-width: 44px;
+  padding-inline: 10px;
+  font-size: clamp(0.72rem, 0.78vw, 0.84rem);
+}
+
+.directory-layout .single-showcase-shell.hover-expand-shell {
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.directory-layout .hover-expand-shell {
+  width: min(100%, 960px);
+}
+
+.hover-expand-gallery {
+  height: var(--southern-showcase-height);
+  padding: 3px;
+}
+
+.cards-grid.is-carousel .place-card.showcase-card.hover-expand-card,
+.cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+  height: var(--southern-showcase-height);
+  max-height: var(--southern-showcase-height);
+  border-radius: clamp(18px, 1.6vw, 24px);
+}
+
+.cards-grid.is-carousel .place-card.showcase-card.hover-expand-card.is-active {
+  max-width: 460px;
+}
+
+.cards-grid.is-carousel .hover-expand-card .place-media,
+.cards-grid.is-carousel .hover-expand-card.is-active .place-media {
+  height: var(--southern-showcase-media);
+  min-height: var(--southern-showcase-media);
+  max-height: var(--southern-showcase-media);
+  flex-basis: var(--southern-showcase-media);
+}
+
+.single-showcase-card .showcase-tagline {
+  font-size: clamp(0.72rem, 0.78vw, 0.86rem);
+  line-height: 1.08;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-body {
+  padding: clamp(13px, 1.2vw, 17px) clamp(16px, 1.5vw, 22px) 0;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-body h3 {
+  max-width: 12.5ch;
+  font-size: clamp(1.45rem, 1.8vw, 2rem);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .place-body p {
+  max-width: 34ch;
+  margin-top: 8px;
+  font-size: clamp(0.75rem, 0.76vw, 0.86rem);
+  line-height: 1.38;
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-cta {
+  min-height: 36px;
+  margin-top: 12px;
+  padding-inline: 15px;
+  font-size: clamp(0.7rem, 0.72vw, 0.8rem);
+}
+
+.cards-grid.is-carousel .hover-expand-card.is-active .showcase-footer {
+  padding: 10px clamp(16px, 1.5vw, 22px);
+}
+
+.single-showcase-card .showcase-footer .tags span {
+  padding: 2px 7px;
+  font-size: clamp(0.62rem, 0.66vw, 0.72rem);
+}
+
+.collapsed-preview {
+  inset: auto 8px 14px;
+  gap: 6px;
+}
+
+.collapsed-preview strong {
+  font-size: clamp(0.95rem, 1.1vw, 1.22rem);
+}
+
+.carousel-navigator,
+.clip-carousel-controls {
+  min-height: 48px;
+  gap: 10px;
+  padding: 6px 8px;
+}
+
+.clip-carousel-nav {
+  width: 38px;
+  height: 38px;
+}
+
+.clip-carousel-dots {
+  gap: 7px;
+}
+
+.clip-carousel-dots button {
+  width: 9px;
+  height: 9px;
+}
+
+.clip-carousel-dots button.is-active {
+  width: 42px;
+}
+
+.directory-layout .commerce-panel {
+  gap: var(--sl-card-gap);
+  margin-top: clamp(8px, 1vw, 14px);
+}
+
+.directory-layout .ad-card,
+.ad-card {
+  min-height: clamp(178px, 16vw, 218px);
+  padding: clamp(17px, 1.7vw, 24px);
+  border-radius: var(--sl-radius-card);
+}
+
+.directory-layout .ad-card h3,
+.ad-card h3 {
+  font-size: clamp(1.35rem, 2vw, 2.15rem);
+  line-height: 1.02;
+}
+
+.ad-card p,
+.ad-card li {
+  font-size: clamp(0.82rem, 0.86vw, 0.95rem);
+  line-height: 1.5;
+}
+
+.ad-card button,
+.directory-layout .ad-card button {
+  min-height: var(--sl-control-height);
+  padding-inline: 16px;
+  font-size: clamp(0.8rem, 0.86vw, 0.95rem);
+}
+
+.platform-page {
+  margin: var(--sl-section-gap-sm) auto;
+}
+
+.category-hero {
+  min-height: clamp(260px, 26vw, 360px);
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.category-hero h1,
+.detail-title h1,
+.saved-hero h1 {
+  font-size: clamp(2.2rem, 4.5vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+
+.category-hero p,
+.detail-title p,
+.results-header p,
+.detail-card p,
+.southern-footer p {
+  font-size: clamp(0.88rem, 0.92vw, 0.98rem);
+}
+
+.page-search {
+  min-height: clamp(42px, 3.6vw, 50px);
+}
+
+.platform-filter {
+  margin: clamp(14px, 1.8vw, 22px) 0 var(--sl-section-gap-sm);
+  padding: var(--sl-card-pad-sm);
+}
+
+.filter-row {
+  gap: 10px;
+}
+
+.platform-filter select,
+.open-filter,
+.primary-wide {
+  min-height: var(--sl-control-height);
+}
+
+.results-header h2,
+.detail-card h2,
+.related-section h2,
+.southern-footer h2 {
+  font-size: clamp(1.65rem, 2.7vw, 2.65rem);
+}
+
+.experience-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.experience-media {
+  aspect-ratio: 16 / 9.2;
+}
+
+.experience-body {
+  padding: var(--sl-card-pad);
+}
+
+.experience-body h3 {
+  font-size: clamp(1.18rem, 1.55vw, 1.72rem);
+  line-height: 1.06;
+}
+
+.experience-body p,
+.meta-line {
+  font-size: clamp(0.78rem, 0.82vw, 0.9rem);
+}
+
+.status-pill,
+.price-chip {
+  min-height: 28px;
+  padding-inline: 9px;
+  font-size: clamp(0.68rem, 0.72vw, 0.78rem);
+}
+
+.badge-pills span {
+  padding: 5px 9px;
+  font-size: clamp(0.66rem, 0.7vw, 0.76rem);
+}
+
+.detail-hero {
+  gap: clamp(14px, 2vw, 26px);
+  padding: clamp(14px, 1.8vw, 24px);
+}
+
+.detail-image {
+  min-height: clamp(260px, 30vw, 420px);
+}
+
+.detail-thumbs span {
+  min-height: clamp(68px, 7vw, 86px);
+}
+
+.detail-grid {
+  gap: var(--sl-card-gap);
+  margin-top: var(--sl-section-gap-sm);
+}
+
+.detail-card,
+.score-card,
+.location-card {
+  padding: var(--sl-card-pad);
+}
+
+.score-card span {
+  font-size: clamp(2.55rem, 4.3vw, 4rem);
+}
+
+.score-bars {
+  gap: 11px;
+}
+
+.map-placeholder {
+  min-height: clamp(132px, 14vw, 170px);
+}
+
+.related-section {
+  margin-top: var(--sl-section-gap);
+}
+
+.southern-footer {
+  grid-template-columns: 1.35fr repeat(5, 1fr);
+  gap: clamp(14px, 1.8vw, 24px);
+  margin: var(--sl-section-gap) auto calc(82px + env(safe-area-inset-bottom));
+  padding-top: clamp(18px, 2.4vw, 30px);
+}
+
+.southern-footer h2 {
+  font-size: clamp(1.75rem, 3vw, 3rem);
+}
+
+.southern-footer nav {
+  gap: 8px;
+}
+
+.southern-footer a,
+.footer-bottom {
+  font-size: clamp(0.76rem, 0.8vw, 0.88rem);
+}
+
+.floating-dock {
+  bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+  width: min(calc(100% - 32px), 680px) !important;
+  min-height: var(--sl-dock-height);
+  padding: 6px;
+  gap: clamp(4px, 1.6vw, 18px);
+}
+
+.floating-dock button {
+  min-height: 40px;
+  min-width: 88px;
+  padding-inline: 12px;
+  font-size: clamp(0.72rem, 0.78vw, 0.84rem);
+}
+
+.floating-dock svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 1180px) {
+  .directory-layout {
+    --southern-showcase-height: clamp(410px, 48vh, 480px);
+    --southern-showcase-active-width: clamp(360px, 42vw, 450px);
+    --southern-showcase-collapsed-width: clamp(42px, 4vw, 56px);
+  }
+
+  .directory-layout .filter-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .topbar.liquid-glass-nav {
+    width: min(100%, 760px);
+  }
+
+  .feature-strip .collection-row {
+    min-height: clamp(210px, 36vw, 260px);
+  }
+
+  .feature-strip .collection-card {
+    width: clamp(186px, 38vw, 240px);
+    height: clamp(184px, 38vw, 240px);
+  }
+
+  .directory-layout {
+    --southern-showcase-height: clamp(410px, 58vw, 480px);
+    --southern-showcase-active-width: min(80vw, 450px);
+    --southern-showcase-collapsed-width: clamp(46px, 9vw, 62px);
+    --southern-showcase-media: clamp(140px, 24vw, 170px);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --sl-gutter: 14px;
+    --sl-control-height: 44px;
+  }
+
+  .app-shell {
+    width: calc(100% - 20px);
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .topbar.liquid-glass-nav {
+    padding: 10px;
+    border-radius: 24px;
+  }
+
+  .topbar .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .topbar .icon-button,
+  .topbar .profile-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .topbar .nav-link {
+    min-height: 38px;
+  }
+
+  .feature-strip {
+    padding: 20px;
+  }
+
+  .directory-layout .listing-toolbar h2 {
+    white-space: normal;
+  }
+
+  .directory-layout .filter-panel {
+    padding: 16px;
+  }
+
+  .directory-layout .filter-panel .check-list label,
+  .directory-layout .filter-panel .segmented button,
+  .directory-layout .filter-panel .switch-row,
+  .directory-layout .filter-panel .primary-wide {
+    min-height: 44px;
+  }
+
+  .directory-layout {
+    --southern-showcase-height: clamp(410px, 104vw, 480px);
+    --southern-showcase-active-width: min(84vw, 370px);
+    --southern-showcase-collapsed-width: 46px;
+    --southern-showcase-media: clamp(138px, 38vw, 168px);
+  }
+
+  .cards-grid.is-carousel .hover-expand-card.is-active .place-body h3 {
+    font-size: clamp(1.35rem, 7vw, 1.85rem);
+  }
+
+  .directory-layout .commerce-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .directory-layout .ad-card,
+  .ad-card {
+    min-height: 0;
+  }
+
+  .category-hero {
+    min-height: clamp(240px, 56vw, 310px);
+    padding: 20px;
+  }
+
+  .detail-image {
+    min-height: clamp(230px, 62vw, 310px);
+  }
+
+  .southern-footer {
+    margin-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .floating-dock {
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    width: min(calc(100% - 20px), 520px) !important;
+    min-height: 52px;
+  }
+
+  .floating-dock button {
+    min-height: 40px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  .topbar .brand strong {
+    font-size: 1rem;
+  }
+
+  .feature-strip .section-heading h1 {
+    font-size: clamp(1.9rem, 11vw, 3rem);
+  }
+
+  .feature-strip .collection-card {
+    width: 78vw;
+    max-width: 236px;
+  }
+
+  .directory-layout {
+    --southern-showcase-active-width: min(82vw, 330px);
+    --southern-showcase-collapsed-width: 42px;
+  }
+
+  .floating-dock button {
+    padding-inline: 6px;
+  }
+}
+
+/* Final density tune: keep fixed UI present without letting it visually dominate content. */
+.detail-title h1 {
+  max-width: min(100%, 13.5ch);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.detail-image {
+  min-height: clamp(240px, 28vw, 380px);
+}
+
+.floating-dock {
+  width: min(calc(100% - 36px), 620px) !important;
+  min-height: clamp(44px, 4vw, 50px);
+  padding: 5px;
+}
+
+.floating-dock button {
+  min-height: 38px;
+  min-width: 78px;
+  padding-inline: 10px;
+}
+
+.southern-footer {
+  margin-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.feature-strip {
+  padding: clamp(20px, 2.4vw, 32px);
+}
+
+.feature-strip .section-heading {
+  margin-bottom: clamp(14px, 1.8vw, 22px);
+}
+
+.feature-strip .section-heading h1 {
+  font-size: clamp(1.9rem, 3.3vw, 3.25rem);
+}
+
+.feature-strip .collection-row {
+  min-height: clamp(182px, 18vw, 246px);
+}
+
+.feature-strip .collection-card {
+  width: clamp(174px, 16vw, 230px);
+  height: clamp(174px, 17vw, 230px);
+  padding: clamp(14px, 1.4vw, 18px);
+}
+
+.feature-strip .collection-card h2 {
+  font-size: clamp(1.1rem, 1.65vw, 1.55rem);
+}
+
+.category-hero {
+  min-height: clamp(220px, 22vw, 310px);
+  padding: clamp(18px, 2.4vw, 28px);
+}
+
+.category-hero h1,
+.detail-title h1,
+.saved-hero h1 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+}
+
+.platform-filter {
+  padding: clamp(10px, 1.2vw, 14px);
+}
+
+.filter-row {
+  gap: 8px;
+}
+
+.feature-filter {
+  gap: 7px;
+}
+
+.feature-filter button {
+  min-height: 34px;
+}
+
+@media (max-width: 760px) {
+  .detail-title h1 {
+    max-width: 100%;
+    font-size: clamp(2rem, 10.5vw, 3.1rem);
+  }
+
+  .detail-image {
+    min-height: clamp(210px, 56vw, 280px);
+  }
+
+  .floating-dock {
+    width: min(calc(100% - 22px), 500px) !important;
+    min-height: 50px;
+  }
+
+  .floating-dock button {
+    min-height: 40px;
+    padding-inline: 6px;
+  }
+
+  .southern-footer {
+    margin-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  .feature-strip {
+    padding: 18px;
+  }
+
+  .feature-strip .collection-row {
+    min-height: clamp(190px, 48vw, 226px);
+  }
+
+  .category-hero {
+    min-height: clamp(214px, 48vw, 270px);
+    padding: 18px;
+  }
+
+  .category-hero h1,
+  .saved-hero h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .platform-filter {
+    padding: 12px;
+  }
+
+  .platform-filter select,
+  .open-filter,
+  .primary-wide {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 430px) {
+  .detail-title h1 {
+    font-size: clamp(1.9rem, 9.5vw, 2.75rem);
+  }
+
+  .floating-dock svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .feature-strip .collection-card {
+    width: 72vw;
+    max-width: 214px;
+    height: clamp(178px, 54vw, 218px);
+  }
+
+  .platform-filter {
+    margin-bottom: clamp(18px, 5vw, 28px);
+  }
+}
