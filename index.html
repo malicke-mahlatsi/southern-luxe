@@ -260,7 +260,7 @@
         </section>
 
         <section class="directory-layout" aria-label="Southern Luxe directory">
-          <aside class="filter-panel">
+          <aside class="filter-panel" id="filterPanel" aria-label="Directory filters">
             <div class="panel-title">
               <strong>Filters</strong>
               <button id="clearFilters">Clear all</button>
@@ -314,6 +314,9 @@
                 <span id="resultCount">1,248 places</span>
               </div>
               <div class="toolbar-actions">
+                <button class="filter-toggle" id="filterToggle" type="button" aria-controls="filterPanel" aria-expanded="false">
+                  <svg><use href="#icon-list"></use></svg>Filters
+                </button>
                 <button class="chip is-active">All</button>
                 <button class="chip">SA Select</button>
                 <button class="chip">Verified</button>

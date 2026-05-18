@@ -148,6 +148,8 @@ const brandToggle = document.querySelector("#brandToggle");
 const savePageButton = document.querySelector("#savePageButton");
 const profileButton = document.querySelector(".profile-button");
 const toast = document.querySelector("#toast");
+const filterPanel = document.querySelector("#filterPanel");
+const filterToggle = document.querySelector("#filterToggle");
 
 const icon = (name) => `<svg aria-hidden="true"><use href="#${name}"></use></svg>`;
 
@@ -357,6 +359,11 @@ function closeCommandPalette() {
   commandPalette.classList.remove("is-open");
   commandPalette.setAttribute("aria-hidden", "true");
   commandInput.value = "";
+}
+
+function setFilterSheet(open) {
+  document.body.classList.toggle("filters-open", open);
+  filterToggle?.setAttribute("aria-expanded", String(open));
 }
 
 function enterSite() {
@@ -573,6 +580,16 @@ document.querySelector("#clearFilters").addEventListener("click", () => {
   renderCards();
 });
 
+filterToggle?.addEventListener("click", () => {
+  setFilterSheet(!document.body.classList.contains("filters-open"));
+});
+
+filterPanel?.addEventListener("click", (event) => {
+  if (event.target === resultsButton && window.matchMedia("(max-width: 920px)").matches) {
+    setFilterSheet(false);
+  }
+});
+
 themeToggle.addEventListener("click", () => {
   document.body.classList.toggle("dark");
   setThemeButton();
@@ -615,6 +632,7 @@ document.addEventListener("keydown", (event) => {
 
   if (event.key === "Escape") {
     closeCommandPalette();
+    setFilterSheet(false);
   }
 });
 
