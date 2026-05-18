@@ -4440,3 +4440,367 @@ h1 {
     animation: none !important;
   }
 }
+
+/* Elite Recommendations rebuild: scoped to the directory/showcase segment. */
+.directory-layout {
+  grid-template-columns: minmax(220px, 280px) minmax(420px, 1fr) minmax(260px, 330px);
+  gap: clamp(22px, 2.4vw, 36px);
+  margin-top: clamp(18px, 2.2vw, 34px);
+  align-items: start;
+}
+
+.filter-panel,
+.commerce-panel {
+  top: 112px;
+}
+
+.listing-zone {
+  gap: clamp(16px, 1.8vw, 24px);
+  min-width: 0;
+}
+
+.listing-zone > .sponsored-wide {
+  display: none;
+}
+
+.listing-toolbar {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.listing-toolbar > div:first-child {
+  min-width: 0;
+}
+
+.listing-toolbar h2 {
+  max-width: none;
+  white-space: nowrap;
+  font-size: clamp(38px, 3vw, 50px);
+  line-height: 0.98;
+}
+
+.toolbar-actions {
+  justify-content: flex-start;
+  max-width: none;
+  gap: 10px;
+}
+
+.cards-grid.is-carousel {
+  display: block;
+  min-width: 0;
+}
+
+.single-showcase-shell {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  min-height: auto;
+  padding: clamp(16px, 2vw, 26px);
+  overflow: visible;
+  border: 1px solid rgba(226, 183, 95, 0.18);
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(19, 39, 54, 0.72), rgba(4, 13, 24, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 70px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+.single-showcase-shell::before,
+.single-showcase-shell::after {
+  display: none;
+}
+
+.single-showcase-stage {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-height: clamp(548px, 44vw, 640px);
+}
+
+.cards-grid.is-carousel .single-showcase-card {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(100%, 520px);
+  min-height: clamp(548px, 44vw, 640px);
+  cursor: default;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  clip-path: none;
+  animation: showcaseSlideIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  border-radius: 32px;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cards-grid.is-carousel .place-card.showcase-card.single-showcase-card,
+.cards-grid.is-carousel .place-card.showcase-card.single-showcase-card.is-active {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 1;
+  clip-path: none;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.single-showcase-stage[data-direction="prev"] .single-showcase-card {
+  animation-name: showcaseSlideInPrev;
+}
+
+.cards-grid.is-carousel .single-showcase-card:hover,
+.cards-grid.is-carousel .single-showcase-card.is-active {
+  transform: none;
+}
+
+.cards-grid.is-carousel .single-showcase-card .place-media {
+  min-height: clamp(220px, 20vw, 286px);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.single-showcase-card .showcase-tagline {
+  max-width: min(260px, calc(100% - 92px));
+  font-size: clamp(14px, 1vw, 17px);
+}
+
+.cards-grid.is-carousel .single-showcase-card .place-body {
+  flex: 1 1 auto;
+  padding: clamp(28px, 3vw, 38px) clamp(28px, 3vw, 38px) 0;
+}
+
+.cards-grid.is-carousel .single-showcase-card .place-body h3 {
+  max-width: 12ch;
+  font-size: clamp(38px, 4.2vw, 58px);
+  line-height: 1;
+}
+
+.cards-grid.is-carousel .single-showcase-card .place-body p {
+  max-width: 34ch;
+  margin-top: 18px;
+  font-size: clamp(15px, 1vw, 17px);
+  line-height: 1.56;
+}
+
+.single-showcase-card > .badge,
+.single-showcase-card > .rating {
+  position: absolute;
+  z-index: 5;
+  top: clamp(196px, 18vw, 254px);
+}
+
+.single-showcase-card > .badge {
+  left: clamp(22px, 2.4vw, 32px);
+}
+
+.single-showcase-card > .rating {
+  right: clamp(22px, 2.4vw, 32px);
+}
+
+.cards-grid.is-carousel .single-showcase-card .showcase-footer {
+  margin-top: auto;
+  padding: 20px clamp(28px, 3vw, 38px);
+}
+
+.carousel-navigator {
+  position: static;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 1px solid rgba(226, 183, 95, 0.2);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04)),
+    rgba(12, 28, 39, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 46px rgba(0, 0, 0, 0.26);
+  backdrop-filter: blur(22px) saturate(150%);
+  pointer-events: auto;
+}
+
+.carousel-navigator .clip-carousel-nav {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.36), transparent 36%),
+    linear-gradient(135deg, #e8bd5d, #927039);
+  color: #0c1720;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 14px 26px rgba(226, 183, 95, 0.24);
+}
+
+.carousel-navigator .clip-carousel-nav:hover {
+  transform: translateY(-1px) scale(1.04);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.42), transparent 36%),
+    linear-gradient(135deg, #f2cf75, #ad8240);
+}
+
+.carousel-navigator .clip-carousel-dots {
+  position: static;
+  gap: 8px;
+  align-items: center;
+}
+
+.carousel-navigator .clip-carousel-dots button {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+  background: rgba(230, 203, 147, 0.35);
+}
+
+.carousel-navigator .clip-carousel-dots button.is-active {
+  width: 44px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.carousel-navigator .clip-carousel-dots button.is-active::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f3ce75, #fff1bc);
+  content: "";
+  transform-origin: left center;
+  animation: carouselProgress 3.6s linear both;
+}
+
+@keyframes showcaseSlideIn {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(22px, 0, 0) scale(0.975);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes showcaseSlideInPrev {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(-22px, 0, 0) scale(0.975);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes carouselProgress {
+  0% {
+    transform: scaleX(0);
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 1180px) {
+  .directory-layout {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+
+  .commerce-panel {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: static;
+  }
+
+  .listing-toolbar h2 {
+    font-size: clamp(34px, 4vw, 46px);
+  }
+}
+
+@media (max-width: 920px) {
+  .directory-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .listing-toolbar h2 {
+    font-size: clamp(31px, 8.2vw, 46px);
+  }
+
+  .single-showcase-shell {
+    padding: clamp(14px, 4vw, 22px);
+  }
+
+  .cards-grid.is-carousel .single-showcase-card {
+    width: min(100%, 520px);
+  }
+
+  .commerce-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .listing-toolbar h2 {
+    font-size: clamp(27px, 7.3vw, 34px);
+  }
+
+  .toolbar-actions {
+    gap: 8px;
+  }
+
+  .single-showcase-stage,
+  .cards-grid.is-carousel .single-showcase-card {
+    min-height: 560px;
+  }
+
+  .cards-grid.is-carousel .single-showcase-card .place-media {
+    min-height: 214px;
+  }
+
+  .cards-grid.is-carousel .single-showcase-card .place-body {
+    padding: 24px 24px 0;
+  }
+
+  .cards-grid.is-carousel .single-showcase-card .place-body h3 {
+    font-size: clamp(34px, 10vw, 44px);
+  }
+
+  .single-showcase-card > .badge,
+  .single-showcase-card > .rating {
+    top: 186px;
+  }
+
+  .single-showcase-card .showcase-footer {
+    display: flex;
+  }
+
+  .carousel-navigator {
+    width: 100%;
+    justify-content: space-between;
+    padding: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .single-showcase-card,
+  .carousel-navigator .clip-carousel-dots button.is-active::after {
+    animation: none !important;
+  }
+}

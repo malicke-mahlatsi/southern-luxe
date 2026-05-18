@@ -126,6 +126,7 @@ const state = {
   rating: 0,
   openOnly: false,
   carouselIndex: 0,
+  carouselDirection: 1,
   saved: new Set(),
   savedPages: new Set(),
 };
@@ -189,8 +190,13 @@ function carouselClass(offset) {
 
 function moveCarousel(direction, total = filteredListings().length) {
   if (!total) return;
+  state.carouselDirection = direction;
   state.carouselIndex = wrapIndex(state.carouselIndex + direction, total);
   renderCards();
+}
+
+function showcaseServices(place) {
+  return place.tags.slice(0, 3);
 }
 
 function renderCards() {
@@ -211,70 +217,57 @@ function renderCards() {
 
   state.carouselIndex = wrapIndex(state.carouselIndex, places.length);
   cardsGrid.classList.add("is-carousel");
-
-  const slides = places
-    .map(
-      (place, index) => {
-        const offset = carouselOffset(index, state.carouselIndex, places.length);
-        const slideClass = carouselClass(offset);
-        return `
-      <article class="place-card showcase-card clip-slide ${slideClass}" data-slide="${index}" aria-hidden="${offset === 0 ? "false" : "true"}">
-        <div class="place-media" style="--image: url('${place.image}')">
-          <div class="showcase-media-top">
-            <span class="showcase-tagline">${place.status}. ${place.location}.</span>
-            <button class="save-card ${state.saved.has(place.name) ? "is-saved" : ""}" data-save="${place.name}" aria-label="Save ${place.name}">
-              ${icon("icon-bookmark")}<span>${state.saved.has(place.name) ? "Saved" : "Save"}</span>
-            </button>
-          </div>
-          <div class="showcase-media-bottom">
-            <span class="badge">SA Select</span>
-            <span class="rating">${place.rating.toFixed(1)}</span>
-          </div>
-        </div>
-        <div class="place-body">
-          <span class="showcase-kicker">${place.type}</span>
-          <h3>${place.name}</h3>
-          <p>${place.description}</p>
-          <button class="showcase-cta" type="button" data-view="${place.name}">View experience</button>
-          <div class="showcase-footer">
-            <span>Southern Luxe</span>
-            <div class="tags">${place.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
-          </div>
-        </div>
-      </article>
-    `;
-      }
-    )
-    .join("");
+  const activePlace = places[state.carouselIndex];
+  const services = showcaseServices(activePlace);
 
   cardsGrid.innerHTML = `
-    <div class="clip-carousel-shell" aria-label="Southern Luxe recommendations carousel">
-      <div class="clip-carousel-track">
-        ${slides}
+    <div class="clip-carousel-shell single-showcase-shell" aria-label="Southern Luxe recommendations carousel" aria-live="polite">
+      <div class="single-showcase-stage" data-direction="${state.carouselDirection > 0 ? "next" : "prev"}">
+        <article class="place-card showcase-card single-showcase-card is-active" data-slide="${state.carouselIndex}">
+          <div class="place-media" style="--image: url('${activePlace.image}')">
+            <div class="showcase-media-top">
+              <span class="showcase-tagline">${activePlace.status}. ${activePlace.location}.</span>
+              <button class="save-card ${state.saved.has(activePlace.name) ? "is-saved" : ""}" data-save="${activePlace.name}" aria-label="Save ${activePlace.name}">
+                ${icon("icon-bookmark")}<span>${state.saved.has(activePlace.name) ? "Saved" : "Save"}</span>
+              </button>
+            </div>
+          </div>
+          <div class="place-body">
+            <span class="showcase-kicker">${activePlace.type}</span>
+            <h3>${activePlace.name}</h3>
+            <p>${activePlace.description}</p>
+            <button class="showcase-cta" type="button" data-view="${activePlace.name}">View experience</button>
+          </div>
+          <div class="showcase-footer">
+            <span>Southern Luxe</span>
+            <div class="tags">${services.map((tag) => `<span>${tag}</span>`).join("")}</div>
+          </div>
+          <span class="badge">SA Select</span>
+          <span class="rating">${activePlace.rating.toFixed(1)}</span>
+        </article>
       </div>
-      <p class="clip-carousel-title">${places[state.carouselIndex].name}</p>
-      <div class="clip-carousel-controls" aria-label="Carousel controls">
+      <div class="clip-carousel-controls carousel-navigator" aria-label="Carousel controls">
         <button class="clip-carousel-nav is-prev" type="button" data-carousel="prev" aria-label="Previous recommendation">
           ${icon("icon-arrow")}
         </button>
+        <div class="clip-carousel-dots" aria-label="Choose recommendation">
+          ${places
+            .map(
+              (_, index) => `
+            <button
+              type="button"
+              class="${index === state.carouselIndex ? "is-active" : ""}"
+              data-carousel-dot="${index}"
+              aria-label="Go to recommendation ${index + 1}"
+              aria-current="${index === state.carouselIndex ? "true" : "false"}"
+            ></button>
+          `
+            )
+            .join("")}
+        </div>
         <button class="clip-carousel-nav is-next" type="button" data-carousel="next" aria-label="Next recommendation">
           ${icon("icon-arrow")}
         </button>
-      </div>
-      <div class="clip-carousel-dots" aria-label="Choose recommendation">
-        ${places
-          .map(
-            (_, index) => `
-          <button
-            type="button"
-            class="${index === state.carouselIndex ? "is-active" : ""}"
-            data-carousel-dot="${index}"
-            aria-label="Go to recommendation ${index + 1}"
-            aria-current="${index === state.carouselIndex ? "true" : "false"}"
-          ></button>
-        `
-          )
-          .join("")}
       </div>
     </div>
   `;
@@ -506,7 +499,9 @@ cardsGrid.addEventListener("click", (event) => {
   }
 
   if (carouselDot) {
-    state.carouselIndex = Number(carouselDot.dataset.carouselDot);
+    const nextIndex = Number(carouselDot.dataset.carouselDot);
+    state.carouselDirection = nextIndex >= state.carouselIndex ? 1 : -1;
+    state.carouselIndex = nextIndex;
     renderCards();
     return;
   }
