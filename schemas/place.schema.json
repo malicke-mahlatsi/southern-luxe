@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://southern-luxe.local/schemas/place.schema.json",
+  "title": "Southern Luxe PlaceRecord",
+  "type": "object",
+  "required": ["name", "category", "province", "region", "description", "source"],
+  "properties": {
+    "id": { "type": "string" },
+    "slug": { "type": "string" },
+    "name": { "type": "string", "minLength": 2 },
+    "category": { "enum": ["eat", "stay", "visit", "safari", "wine", "wellness"] },
+    "subcategory": { "type": "string" },
+    "province": { "type": "string" },
+    "city": { "type": "string" },
+    "region": { "type": "string" },
+    "address": { "type": "string" },
+    "coordinates": {
+      "type": ["object", "null"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -35, "maximum": -22 },
+        "lng": { "type": "number", "minimum": 16, "maximum": 33 }
+      }
+    },
+    "website": { "type": "string" },
+    "phone": { "type": "string" },
+    "openingStatus": { "enum": ["open", "closed", "appointment", "seasonal", "Open", "Closed", "By Appointment"] },
+    "openingHours": { "type": ["array", "string"] },
+    "rating": { "type": "number", "minimum": 0, "maximum": 5 },
+    "reviewCount": { "type": "integer", "minimum": 0 },
+    "description": { "type": "string" },
+    "imageUrl": { "type": "string" },
+    "source": { "type": "string" },
+    "sourceUrl": { "type": "string" },
+    "lastUpdated": { "type": "string" }
+  }
+}

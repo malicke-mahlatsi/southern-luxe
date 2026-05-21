@@ -8170,3 +8170,325 @@ select:focus-visible,
     transition-duration: 1ms;
   }
 }
+
+/* Profile, auth, and monetization architecture. */
+.profile-button.is-signed-in {
+  color: #16120a;
+  background: linear-gradient(135deg, var(--sl-gold-soft), var(--sl-gold));
+}
+
+.auth-page,
+.profile-page {
+  gap: var(--sl-section-gap-sm, clamp(22px, 2.8vw, 36px));
+}
+
+.auth-card,
+.profile-gate {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: clamp(22px, 4vw, 42px);
+  border-radius: var(--sl-radius-panel, 28px);
+}
+
+.auth-card h1,
+.profile-gate h1,
+.profile-hero h1 {
+  margin: 8px 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.05rem, 4.4vw, 4.3rem);
+  line-height: 0.94;
+}
+
+.auth-form,
+.profile-preferences,
+.profile-panel,
+.collection-create {
+  display: grid;
+  gap: clamp(12px, 1.6vw, 18px);
+}
+
+.auth-form label,
+.profile-panel label,
+.profile-preferences label,
+.collection-create label {
+  display: grid;
+  gap: 8px;
+  color: var(--sl-muted);
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.auth-form input,
+.profile-panel input,
+.profile-preferences select,
+.collection-create input,
+.collection-add select {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid rgba(232, 191, 95, 0.22);
+  border-radius: 999px;
+  background: rgba(5, 17, 29, 0.62);
+  color: var(--sl-text);
+  padding: 0 16px;
+}
+
+.auth-note,
+.auth-switch {
+  color: var(--sl-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.auth-switch a,
+.secondary-link,
+.contact-link {
+  color: var(--sl-gold-soft);
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.auth-actions button,
+.secondary-link {
+  min-height: 42px;
+  border: 1px solid rgba(232, 191, 95, 0.26);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--sl-text);
+  padding: 0 16px;
+  font-weight: 850;
+}
+
+.profile-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: var(--sl-radius-panel, 30px);
+  background:
+    linear-gradient(90deg, rgba(5, 15, 26, 0.94), rgba(5, 16, 28, 0.7)),
+    var(--image) center / cover;
+}
+
+.profile-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(14px, 2vw, 24px);
+  align-items: center;
+  margin-top: clamp(18px, 3vw, 34px);
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 8vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(242, 216, 138, 0.95), rgba(161, 119, 48, 0.78));
+  color: #171107;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 3rem);
+  box-shadow: var(--sl-surface-highlight);
+}
+
+.profile-stats,
+.profile-metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-stats {
+  margin-top: clamp(18px, 2.6vw, 30px);
+}
+
+.profile-stats div,
+.profile-metric-row div {
+  min-width: 0;
+  border: 1px solid rgba(232, 191, 95, 0.18);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 14px;
+}
+
+.profile-stats strong,
+.profile-metric-row span {
+  display: block;
+  color: var(--sl-gold-soft);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 3rem);
+  line-height: 0.9;
+}
+
+.profile-stats span,
+.profile-metric-row small {
+  color: var(--sl-muted);
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: none;
+}
+
+.profile-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-tabs button {
+  flex: 0 0 auto;
+  min-height: 42px;
+  border: 1px solid rgba(232, 191, 95, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sl-text);
+  padding: 0 16px;
+  font-weight: 850;
+}
+
+.profile-tabs button.is-active {
+  background: linear-gradient(135deg, var(--sl-gold-soft), var(--sl-gold));
+  color: #171107;
+}
+
+.profile-dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-card-gap, 20px);
+}
+
+.profile-panel,
+.profile-preferences,
+.collection-create,
+.collection-panel {
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--sl-radius-card, 24px);
+}
+
+.profile-wide,
+.profile-stack {
+  grid-column: 1 / -1;
+}
+
+.profile-stack {
+  display: grid;
+  gap: var(--sl-card-gap, 20px);
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sl-card-gap, 20px);
+}
+
+.collection-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.collection-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.collection-items button {
+  min-height: 36px;
+  border: 1px solid rgba(232, 191, 95, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--sl-text);
+  padding: 0 12px;
+}
+
+.collection-items button span {
+  color: var(--sl-gold-soft);
+  margin-left: 8px;
+}
+
+.collection-add {
+  display: grid;
+  gap: 8px;
+}
+
+.collection-add button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(232, 191, 95, 0.9);
+  color: #171107;
+  font-weight: 900;
+}
+
+.preference-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sl-card-gap, 18px);
+}
+
+.preference-grid fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(232, 191, 95, 0.18);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.preference-grid legend {
+  color: var(--sl-gold-soft);
+  font-weight: 900;
+}
+
+.preference-grid label {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.native-grid-ad {
+  min-height: 100%;
+}
+
+.profile-sponsor-slot {
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .profile-identity,
+  .profile-dashboard,
+  .collection-grid,
+  .preference-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-identity .primary-link {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .profile-stats,
+  .profile-metric-row {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card,
+  .profile-gate,
+  .profile-hero,
+  .profile-panel,
+  .profile-preferences,
+  .collection-create,
+  .collection-panel {
+    border-radius: 20px;
+  }
+}

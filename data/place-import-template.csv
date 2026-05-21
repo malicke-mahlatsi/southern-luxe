@@ -1,0 +1,2 @@
+name,category,subcategory,province,city,region,address,latitude,longitude,website,phone,openingStatus,openingHours,rating,reviewCount,description,imageUrl,source,sourceUrl
+Example Wine Estate,wine,Wine Estate,Western Cape,Stellenbosch,Stellenbosch,"Example Road, Stellenbosch",-33.9346,18.8668,https://example.com,+27 21 000 0000,appointment,"Monday-Sunday 10:00-17:00",4.8,128,"A scenic estate prepared for Southern Luxe editorial review.",https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1200&q=80,manual,https://example.com

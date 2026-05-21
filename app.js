@@ -1,30 +1,44 @@
 const service = window.SouthernLuxeService;
+const auth = window.SouthernLuxeAuth;
 const categoryMeta = service.meta;
 const experiences = service.all;
 const categories = ["all", "eat", "stay", "visit", "safari", "wine", "wellness"];
-const sponsorSlots = [
+const fallbackSponsorSlots = [
   {
+    id: "fallback-spotlight",
+    placement: "home.hero",
     label: "Partner Placement",
     title: "Reserve a Southern Luxe spotlight",
-    body: "Cinematic placement for hotels, estates, lodges, restaurants, and wellness partners ready to reach high-value travellers.",
-    cta: "Request media kit",
+    description: "Cinematic placement for hotels, estates, lodges, restaurants, and wellness partners ready to reach high-value travellers.",
+    ctaText: "Request media kit",
+    ctaUrl: "/profile?tab=account",
     metric: "01",
+    active: true,
   },
   {
+    id: "fallback-campaign",
+    placement: "category.native",
     label: "Concierge Campaign",
     title: "Launch a seasonal feature",
-    body: "Editorial campaign space for openings, signature menus, estate weekends, spa rituals, and destination-led offers.",
-    cta: "Plan campaign",
+    description: "Editorial campaign space for openings, signature menus, estate weekends, spa rituals, and destination-led offers.",
+    ctaText: "Plan campaign",
+    ctaUrl: "/profile?tab=account",
     metric: "02",
+    active: true,
   },
   {
+    id: "fallback-context",
+    placement: "detail.sidebar",
     label: "Verified Partner",
     title: "Promote with context",
-    body: "Native sponsor cards sit beside relevant recommendations so client marketing feels useful, elegant, and premium.",
-    cta: "Become a partner",
+    description: "Native sponsor cards sit beside relevant recommendations so client marketing feels useful, elegant, and premium.",
+    ctaText: "Become a partner",
+    ctaUrl: "/profile?tab=account",
     metric: "03",
+    active: true,
   },
 ];
+const sponsorSlots = (window.SL_SPONSORED_PLACEMENTS || fallbackSponsorSlots).filter((slot) => slot.active !== false);
 
 const dom = {
   main: document.querySelector("main"),
@@ -58,6 +72,7 @@ const state = {
   },
   carouselIndex: 0,
   carouselDirection: 1,
+  profileTab: "overview",
   saved: service.getSavedIds(),
 };
 
@@ -83,6 +98,9 @@ function parseRoute() {
   if (path === "/" || path === "/index.html") return { name: "home", category: "all" };
   if (segments[0] === "experience" && segments[1]) return { name: "detail", slug: segments[1] };
   if (segments[0] === "saved" || (segments[0] === "profile" && segments[1] === "saved")) return { name: "saved" };
+  if (segments[0] === "profile") return { name: "profile", tab: params.get("tab") || "overview" };
+  if (segments[0] === "login") return { name: "auth", mode: "login" };
+  if (segments[0] === "register") return { name: "auth", mode: "register" };
   if (segments[0] === "search") return { name: "category", category: "all", query: params.get("q") || state.query };
   if (segments[0] === "experiences" && categories.includes(segments[1])) return { name: "category", category: segments[1] };
   if (categories.includes(segments[0])) return { name: "category", category: segments[0] };
@@ -151,6 +169,7 @@ function enterSite() {
 }
 
 function updateNavigation() {
+  const user = auth?.currentUser?.();
   const activeCategory =
     state.route.name === "detail"
       ? service.bySlug(state.route.slug)?.category
@@ -170,6 +189,9 @@ function updateNavigation() {
   dom.searchInput.value = state.query;
   dom.savePageButton.classList.toggle("is-saved", state.route.name === "saved");
   dom.savePageButton.setAttribute("aria-label", state.route.name === "saved" ? "Saved collections open" : "Open saved collections");
+  dom.profileButton.textContent = user?.initials || "M";
+  dom.profileButton.classList.toggle("is-signed-in", Boolean(user));
+  dom.profileButton.setAttribute("aria-label", user ? `Open ${user.name}'s Southern Luxe profile` : "Sign in or create profile");
 }
 
 function saveToggle(id) {
@@ -260,13 +282,16 @@ function renderLiveStats(category = "all", className = "") {
 }
 
 function renderSponsorSlot(slot = sponsorSlots[0], extraClass = "") {
+  const body = slot.description || slot.body || "";
+  const cta = slot.ctaText || slot.cta || "Learn more";
+  const url = slot.ctaUrl || "/profile?tab=account";
   return `
-    <article class="ad-card sl-ad-slot ${extraClass}">
+    <article class="ad-card sl-ad-slot ${extraClass}" data-ad-slot="${escapeHtml(slot.id || "sponsor")}" data-ad-placement="${escapeHtml(slot.placement || "native")}">
       <span>${escapeHtml(slot.label)}</span>
       <i aria-hidden="true">${escapeHtml(slot.metric)}</i>
       <h3>${escapeHtml(slot.title)}</h3>
-      <p>${escapeHtml(slot.body)}</p>
-      <button type="button">${escapeHtml(slot.cta)} ${icon("icon-arrow")}</button>
+      <p>${escapeHtml(body)}</p>
+      <button type="button" data-ad-click="${escapeHtml(slot.id || "sponsor")}" data-route="${escapeHtml(url)}">${escapeHtml(cta)} ${icon("icon-arrow")}</button>
     </article>
   `;
 }
@@ -278,6 +303,17 @@ function renderSponsorSuite(context = "home") {
       ${slots.map((slot, index) => renderSponsorSlot(slot, `is-slot-${index + 1}`)).join("")}
     </section>
   `;
+}
+
+function recordAdEvent(id, type = "impression") {
+  try {
+    const key = "southern-luxe-ad-events";
+    const events = JSON.parse(window.localStorage.getItem(key) || "[]");
+    events.push({ id, type, at: new Date().toISOString(), route: window.location.pathname });
+    window.localStorage.setItem(key, JSON.stringify(events.slice(-200)));
+  } catch {
+    // Tracking is intentionally non-blocking.
+  }
 }
 
 function formatOpeningHours(experience) {
@@ -355,6 +391,14 @@ function renderExperienceCard(experience, mode = "grid") {
       </div>
     </article>
   `;
+}
+
+function renderExperienceGridWithAds(results) {
+  if (!results.length) return renderEmptyState(state.category);
+  const nativeAd = sponsorSlots.find((slot) => slot.placement === "category.native") || sponsorSlots[1] || sponsorSlots[0];
+  return results
+    .map((item, index) => `${renderExperienceCard(item)}${index === 2 && nativeAd ? renderSponsorSlot(nativeAd, "native-grid-ad") : ""}`)
+    .join("");
 }
 
 function renderFooter() {
@@ -529,7 +573,7 @@ function renderCategoryPage(category) {
       </div>
 
       <section class="experience-grid">
-        ${results.length ? results.map((item) => renderExperienceCard(item)).join("") : renderEmptyState(category)}
+        ${renderExperienceGridWithAds(results)}
       </section>
       ${renderSponsorSuite("category")}
     </section>
@@ -635,6 +679,247 @@ function renderSavedPage() {
   `;
 }
 
+function savedItems() {
+  return experiences.filter((item) => state.saved.has(item.id));
+}
+
+function renderAuthPage(mode = "login") {
+  const isRegister = mode === "register";
+  const user = auth?.currentUser?.();
+  if (user) {
+    dom.main.innerHTML = `
+      <section class="platform-page auth-page">
+        <div class="auth-card glass-panel">
+          <span class="eyebrow">Signed in</span>
+          <h1>Welcome back, ${escapeHtml(user.name)}.</h1>
+          <p>Your Southern Luxe profile is ready.</p>
+          <div class="auth-actions"><a class="primary-link" href="/profile" data-route="/profile">Open profile</a><button type="button" data-auth-logout>Log out</button></div>
+        </div>
+      </section>
+      ${renderFooter()}
+    `;
+    return;
+  }
+
+  dom.main.innerHTML = `
+    <section class="platform-page auth-page">
+      <div class="auth-card glass-panel">
+        <nav class="breadcrumbs"><a href="/" data-route="/">Home</a><span>${isRegister ? "Register" : "Login"}</span></nav>
+        <span class="eyebrow">Southern Luxe profile</span>
+        <h1>${isRegister ? "Create your concierge profile" : "Sign in to Southern Luxe"}</h1>
+        <p>${isRegister ? "Start a private local profile for saved places, collections, preferences, and future trip planning." : "Access your saved collections, profile dashboard, and private concierge preferences."}</p>
+        <form class="auth-form" id="${isRegister ? "registerForm" : "loginForm"}">
+          ${isRegister ? `<label>Name<input name="name" autocomplete="name" required placeholder="Your name" /></label>` : ""}
+          <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+          <label>Password<input name="password" type="password" autocomplete="${isRegister ? "new-password" : "current-password"}" required minlength="8" placeholder="Minimum 8 characters" /></label>
+          <button class="primary-wide liquid-metal" type="submit">${isRegister ? "Create profile" : "Sign in"}</button>
+          <p class="auth-note">Demo auth stores a salted password hash locally for testing only. Production auth should move to Supabase Auth or another secure provider.</p>
+          <output id="authMessage" role="status" aria-live="polite"></output>
+        </form>
+        <div class="auth-switch">
+          ${isRegister ? `Already have a profile? <a href="/login" data-route="/login">Sign in</a>` : `New to Southern Luxe? <a href="/register" data-route="/register">Create profile</a>`}
+        </div>
+      </div>
+    </section>
+    ${renderFooter()}
+  `;
+}
+
+function renderProfileGate() {
+  return `
+    <section class="platform-page profile-page">
+      <div class="profile-gate glass-panel">
+        <span class="eyebrow">Private concierge profile</span>
+        <h1>Sign in to curate Southern Luxe around you.</h1>
+        <p>Create a local demo profile to test saved experiences, collections, preferences, and future membership features.</p>
+        <div class="auth-actions">
+          <a class="primary-link" href="/login" data-route="/login">Sign in</a>
+          <a class="secondary-link" href="/register" data-route="/register">Create profile</a>
+        </div>
+      </div>
+    </section>
+    ${renderFooter()}
+  `;
+}
+
+function profileCounts(userSaved) {
+  return {
+    saved: userSaved.length,
+    visited: Number(window.localStorage.getItem("southern-luxe-visited-count") || 0),
+    trips: auth?.getCollections?.().filter((collection) => collection.itemIds?.length).length || 0,
+  };
+}
+
+function renderProfileTabs(active) {
+  const tabs = ["overview", "saved", "collections", "trips", "preferences", "account"];
+  return `<nav class="profile-tabs" aria-label="Profile sections">${tabs.map((tab) => `<button type="button" data-profile-tab="${tab}" class="${active === tab ? "is-active" : ""}" aria-current="${active === tab ? "page" : "false"}">${titleCase(tab)}</button>`).join("")}</nav>`;
+}
+
+function renderProfileOverview(user, userSaved) {
+  const preferred = user.preferences?.categories || [];
+  const suggestions = experiences.filter((item) => !state.saved.has(item.id) && (preferred.includes(item.category) || item.rating >= 4.8)).slice(0, 3);
+  return `
+    <section class="profile-dashboard">
+      <article class="profile-panel glass-panel">
+        <span class="eyebrow">Overview</span>
+        <h2>Your private concierge board</h2>
+        <p>${userSaved.length ? `You have ${userSaved.length} saved Southern Luxe experiences ready for planning.` : "Start saving experiences to build a private concierge board."}</p>
+        <div class="profile-metric-row">
+          <div><span>${renderRollInText(String(userSaved.length), "roll-in-text stat-number")}</span><small>Saved</small></div>
+          <div><span>${renderRollInText(String(auth?.getCollections?.().length || 0), "roll-in-text stat-number")}</span><small>Collections</small></div>
+          <div><span>${renderRollInText(String(preferred.length), "roll-in-text stat-number")}</span><small>Preferences</small></div>
+        </div>
+      </article>
+      <article class="profile-panel glass-panel concierge-card">
+        <span class="eyebrow">Concierge prompt</span>
+        <h2>Plan a high-value South African stay.</h2>
+        <p>Use collections to group Cape Town weekends, wine country routes, safari wishlists, and wellness escapes.</p>
+        <a class="primary-link" href="/saved" data-route="/saved">Open saved board</a>
+      </article>
+      <section class="profile-wide">
+        <div class="section-heading"><div><h2>Suggested for you</h2><p>Based on your profile preferences and Southern Luxe quality signals.</p></div></div>
+        <div class="experience-grid">${suggestions.map((item) => renderExperienceCard(item)).join("")}</div>
+      </section>
+    </section>
+  `;
+}
+
+function renderProfileSaved(userSaved) {
+  const groups = categories.slice(1).map((category) => [category, userSaved.filter((item) => item.category === category)]).filter(([, items]) => items.length);
+  return `
+    <section class="profile-stack">
+      ${groups.length ? groups.map(([category, items]) => `
+        <div class="profile-saved-group">
+          <div class="section-heading"><div><h2>${categoryMeta[category].title}</h2><p>${items.length} saved ${items.length === 1 ? "experience" : "experiences"}.</p></div></div>
+          <div class="experience-grid">${items.map((item) => renderExperienceCard(item)).join("")}</div>
+        </div>
+      `).join("") : `<div class="empty-state platform-empty"><h3>No saved experiences yet.</h3><p>Save places from any category and they will appear here automatically.</p><a class="primary-link" href="/" data-route="/">Explore places</a></div>`}
+    </section>
+  `;
+}
+
+function renderProfileCollections(userSaved) {
+  const collections = auth?.getCollections?.() || [];
+  return `
+    <section class="profile-stack">
+      <form class="collection-create glass-panel" id="collectionForm">
+        <div><span class="eyebrow">Collections</span><h2>Create a collection</h2><p>Keep local planning boards ready for future database-backed itineraries.</p></div>
+        <label>Collection name<input name="collectionName" placeholder="Romantic Escapes" required /></label>
+        <button class="primary-link" type="submit">Create</button>
+      </form>
+      <div class="collection-grid">
+        ${collections.map((collection) => {
+          const items = (collection.itemIds || []).map((id) => experiences.find((item) => item.id === id)).filter(Boolean);
+          return `
+            <article class="collection-panel glass-panel">
+              <span class="eyebrow">${items.length} places</span>
+              <h3>${escapeHtml(collection.name)}</h3>
+              <div class="collection-items">${items.length ? items.map((item) => `<button type="button" data-collection-toggle="${collection.id}" data-collection-item="${item.id}">${escapeHtml(item.name)} <span>Remove</span></button>`).join("") : `<p>No places added yet.</p>`}</div>
+              ${userSaved.length ? `<form class="collection-add" data-collection-add="${collection.id}"><select name="itemId" aria-label="Add saved place">${userSaved.map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join("")}</select><button type="submit">Add saved place</button></form>` : ""}
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderProfileTrips() {
+  return `
+    <section class="profile-dashboard">
+      <article class="profile-panel glass-panel">
+        <span class="eyebrow">Trips</span>
+        <h2>Itinerary planning is staged for the next release.</h2>
+        <p>Your collections already provide the planning foundation. The production version can add dates, routes, concierge notes, and booking states.</p>
+        <a class="primary-link" href="/profile?tab=collections" data-route="/profile?tab=collections">Build collection</a>
+      </article>
+      ${renderSponsorSlot(sponsorSlots.find((slot) => slot.placement === "profile.sidebar") || sponsorSlots[0], "profile-sponsor-slot")}
+    </section>
+  `;
+}
+
+function renderProfilePreferences(user) {
+  const preferences = user.preferences || {};
+  const categorySet = new Set(preferences.categories || []);
+  const styleSet = new Set(preferences.styles || []);
+  return `
+    <form class="profile-preferences glass-panel" id="preferencesForm">
+      <span class="eyebrow">Preferences</span>
+      <h2>Shape your Southern Luxe recommendations</h2>
+      <div class="preference-grid">
+        <fieldset><legend>Preferred categories</legend>${categories.slice(1).map((category) => `<label><input type="checkbox" name="categories" value="${category}" ${categorySet.has(category) ? "checked" : ""} /> ${categoryMeta[category].title}</label>`).join("")}</fieldset>
+        <fieldset><legend>Luxury style</legend>${["Fine Dining", "Safari", "Coastal", "Wine", "Wellness", "Culture"].map((style) => `<label><input type="checkbox" name="styles" value="${style}" ${styleSet.has(style) ? "checked" : ""} /> ${style}</label>`).join("")}</fieldset>
+        <label>Budget preference<select name="budget"><option value="$$$" ${preferences.budget === "$$$" ? "selected" : ""}>Premium</option><option value="$$$$" ${preferences.budget === "$$$$" ? "selected" : ""}>Ultra luxury</option></select></label>
+      </div>
+      <button class="primary-wide liquid-metal" type="submit">Save preferences</button>
+      <output id="profileMessage" role="status" aria-live="polite"></output>
+    </form>
+  `;
+}
+
+function renderProfileAccount(user) {
+  return `
+    <section class="profile-dashboard">
+      <form class="profile-panel glass-panel" id="profileForm">
+        <span class="eyebrow">Account</span>
+        <h2>Profile details</h2>
+        <label>Name<input name="name" value="${escapeHtml(user.name)}" required /></label>
+        <label>Email<input name="email" type="email" value="${escapeHtml(user.email)}" disabled /></label>
+        <label>Location<input name="location" value="${escapeHtml(user.location || "South Africa")}" /></label>
+        <button class="primary-link" type="submit">Save profile</button>
+        <output id="profileMessage" role="status" aria-live="polite"></output>
+      </form>
+      <article class="profile-panel glass-panel">
+        <span class="eyebrow">Demo auth</span>
+        <h2>Production-ready direction</h2>
+        <p>This local session is for testing. Production should move auth, saved collections, preferences, and ad tracking to Supabase with row-level security.</p>
+        <div class="auth-actions"><button type="button" data-auth-logout>Log out</button><button type="button" disabled>Delete account soon</button></div>
+      </article>
+    </section>
+  `;
+}
+
+function renderProfilePage() {
+  const user = auth?.currentUser?.();
+  if (!user) {
+    dom.main.innerHTML = renderProfileGate();
+    return;
+  }
+  state.profileTab = state.route.tab || state.profileTab || "overview";
+  const userSaved = savedItems();
+  const counts = profileCounts(userSaved);
+  const active = ["overview", "saved", "collections", "trips", "preferences", "account"].includes(state.profileTab) ? state.profileTab : "overview";
+  const body = {
+    overview: renderProfileOverview(user, userSaved),
+    saved: renderProfileSaved(userSaved),
+    collections: renderProfileCollections(userSaved),
+    trips: renderProfileTrips(),
+    preferences: renderProfilePreferences(user),
+    account: renderProfileAccount(user),
+  }[active];
+
+  dom.main.innerHTML = `
+    <section class="platform-page profile-page">
+      <div class="profile-hero glass-panel" style="--image: url('${(userSaved[0] || experiences[0]).image}')">
+        <nav class="breadcrumbs"><a href="/" data-route="/">Home</a><span>Profile</span></nav>
+        <div class="profile-identity">
+          <span class="profile-avatar">${escapeHtml(user.initials)}</span>
+          <div><span class="eyebrow">${escapeHtml(user.role)}</span><h1>${escapeHtml(user.name)}</h1><p>${escapeHtml(user.location || "South Africa")} · Private Southern Luxe profile</p></div>
+          <a class="primary-link" href="/profile?tab=account" data-route="/profile?tab=account">Edit profile</a>
+        </div>
+        <div class="profile-stats">
+          <div><strong>${renderRollInText(String(counts.saved), "roll-in-text stat-number")}</strong><span>Saved</span></div>
+          <div><strong>${renderRollInText(String(counts.visited), "roll-in-text stat-number")}</strong><span>Visited</span></div>
+          <div><strong>${renderRollInText(String(counts.trips), "roll-in-text stat-number")}</strong><span>Planned</span></div>
+        </div>
+      </div>
+      ${renderProfileTabs(active)}
+      ${body}
+    </section>
+    ${renderFooter()}
+  `;
+}
+
 function renderRoute(options = {}) {
   const previous = state.route;
   state.route = parseRoute();
@@ -648,6 +933,8 @@ function renderRoute(options = {}) {
   if (state.route.name === "category") renderCategoryPage(state.route.category);
   if (state.route.name === "detail") renderDetailPage(state.route.slug);
   if (state.route.name === "saved") renderSavedPage();
+  if (state.route.name === "profile") renderProfilePage();
+  if (state.route.name === "auth") renderAuthPage(state.route.mode);
 
   updateNavigation();
   revealAnimatedItems();
@@ -715,9 +1002,15 @@ document.addEventListener("click", (event) => {
   const clearFilters = event.target.closest("#clearFilters, [data-clear-platform-filters]");
   const feature = event.target.closest("[data-feature]");
   const savedCategory = event.target.closest("[data-saved-category]");
+  const profileTab = event.target.closest("[data-profile-tab]");
+  const logout = event.target.closest("[data-auth-logout]");
+  const collectionToggle = event.target.closest("[data-collection-toggle]");
+  const adClick = event.target.closest("[data-ad-click]");
 
   if (route) {
     event.preventDefault();
+    const trackedAd = event.target.closest("[data-ad-click]");
+    if (trackedAd) recordAdEvent(trackedAd.dataset.adClick, "click");
     navigate(route.dataset.route || route.getAttribute("href"));
     return;
   }
@@ -793,8 +1086,31 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  if (profileTab) {
+    const tab = profileTab.dataset.profileTab;
+    navigate(`/profile?tab=${encodeURIComponent(tab)}`);
+    return;
+  }
+
+  if (logout) {
+    auth?.logout?.();
+    showToast("Signed out of Southern Luxe");
+    navigate("/login");
+    return;
+  }
+
+  if (collectionToggle) {
+    auth?.toggleCollectionItem?.(collectionToggle.dataset.collectionToggle, collectionToggle.dataset.collectionItem);
+    renderProfilePage();
+    return;
+  }
+
   if (event.target.closest("[data-share]")) {
     showToast("Share link copied in demo mode");
+  }
+
+  if (adClick) {
+    recordAdEvent(adClick.dataset.adClick, "click");
   }
 });
 
@@ -809,6 +1125,74 @@ document.addEventListener("input", (event) => {
   if (event.target.id === "locationInput") {
     state.filters.region = event.target.value;
     renderHomeShowcase();
+  }
+});
+
+document.addEventListener("submit", async (event) => {
+  const loginForm = event.target.closest("#loginForm");
+  const registerForm = event.target.closest("#registerForm");
+  const collectionForm = event.target.closest("#collectionForm");
+  const collectionAdd = event.target.closest("[data-collection-add]");
+  const preferencesForm = event.target.closest("#preferencesForm");
+  const profileForm = event.target.closest("#profileForm");
+
+  if (loginForm || registerForm) {
+    event.preventDefault();
+    const form = loginForm || registerForm;
+    const message = form.querySelector("#authMessage");
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      if (registerForm) await auth.register(data);
+      else await auth.login(data);
+      showToast(registerForm ? "Southern Luxe profile created" : "Signed in to Southern Luxe");
+      navigate("/profile");
+    } catch (error) {
+      if (message) message.textContent = error.message;
+    }
+    return;
+  }
+
+  if (collectionForm) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(collectionForm));
+    try {
+      auth.createCollection(data.collectionName);
+      showToast("Collection created");
+      renderProfilePage();
+    } catch (error) {
+      showToast(error.message);
+    }
+    return;
+  }
+
+  if (collectionAdd) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(collectionAdd));
+    auth.toggleCollectionItem(collectionAdd.dataset.collectionAdd, data.itemId);
+    showToast("Collection updated");
+    renderProfilePage();
+    return;
+  }
+
+  if (preferencesForm) {
+    event.preventDefault();
+    const formData = new FormData(preferencesForm);
+    auth.updatePreferences({
+      categories: formData.getAll("categories"),
+      styles: formData.getAll("styles"),
+      budget: formData.get("budget"),
+    });
+    showToast("Preferences saved");
+    renderProfilePage();
+    return;
+  }
+
+  if (profileForm) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(profileForm));
+    auth.updateProfile({ name: data.name, location: data.location });
+    showToast("Profile updated");
+    renderProfilePage();
   }
 });
 
@@ -884,7 +1268,7 @@ dom.themeToggle.addEventListener("click", () => {
 });
 
 dom.savePageButton.addEventListener("click", () => navigate("/saved"));
-dom.profileButton.addEventListener("click", () => navigate("/saved"));
+dom.profileButton.addEventListener("click", () => navigate(auth?.currentUser?.() ? "/profile" : "/login"));
 dom.dockSearch.addEventListener("click", openCommandPalette);
 dom.commandPalette.addEventListener("click", (event) => {
   if (event.target === dom.commandPalette) closeCommandPalette();
