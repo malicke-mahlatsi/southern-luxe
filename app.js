@@ -2,6 +2,29 @@ const service = window.SouthernLuxeService;
 const categoryMeta = service.meta;
 const experiences = service.all;
 const categories = ["all", "eat", "stay", "visit", "safari", "wine", "wellness"];
+const sponsorSlots = [
+  {
+    label: "Partner Placement",
+    title: "Reserve a Southern Luxe spotlight",
+    body: "Cinematic placement for hotels, estates, lodges, restaurants, and wellness partners ready to reach high-value travellers.",
+    cta: "Request media kit",
+    metric: "01",
+  },
+  {
+    label: "Concierge Campaign",
+    title: "Launch a seasonal feature",
+    body: "Editorial campaign space for openings, signature menus, estate weekends, spa rituals, and destination-led offers.",
+    cta: "Plan campaign",
+    metric: "02",
+  },
+  {
+    label: "Verified Partner",
+    title: "Promote with context",
+    body: "Native sponsor cards sit beside relevant recommendations so client marketing feels useful, elegant, and premium.",
+    cta: "Become a partner",
+    metric: "03",
+  },
+];
 
 const dom = {
   main: document.querySelector("main"),
@@ -198,6 +221,63 @@ function statusMeta(experience) {
 function renderStatusPill(experience, extraClass = "") {
   const meta = statusMeta(experience);
   return `<span class="status-pill is-${meta.className} ${extraClass}" aria-label="Experience status: ${escapeHtml(meta.label)}"><span class="status-dot"></span>${escapeHtml(meta.label)}</span>`;
+}
+
+function statsFor(category = "all", source = experiences) {
+  const items = category === "all" ? source : source.filter((item) => item.category === category);
+  const safeItems = items.length ? items : source;
+  const averageRating = safeItems.reduce((sum, item) => sum + item.rating, 0) / safeItems.length;
+  const openCount = safeItems.filter((item) => statusMeta(item).className === "open").length;
+  const reviewSignals = safeItems.reduce((sum, item) => sum + Number(item.reviewCount || 0), 0);
+  const regions = new Set(safeItems.map((item) => item.region).filter(Boolean));
+  return {
+    total: safeItems.length,
+    averageScore: (averageRating * 2).toFixed(1),
+    openCount,
+    reviewSignals,
+    regions: regions.size,
+  };
+}
+
+function renderLiveStats(category = "all", className = "") {
+  const stats = statsFor(category);
+  const label = category === "all" ? "Southern Luxe live signals" : `${titleCase(category)} live signals`;
+  return `
+    <section class="live-stats-panel glass-panel ${className}" aria-label="${escapeHtml(label)}">
+      <div class="live-stats-intro">
+        <span class="eyebrow">Live-ready intelligence</span>
+        <h2>${escapeHtml(label)}</h2>
+        <p>Current figures are powered by curated seed data and structured so review, availability, and partner performance feeds can plug in cleanly.</p>
+      </div>
+      <dl class="live-stat-grid">
+        <div><dt>Curated places</dt><dd>${renderRollInText(String(stats.total), "roll-in-text stat-number")}</dd></div>
+        <div><dt>Luxe score</dt><dd>${renderRollInText(stats.averageScore, "roll-in-text stat-number")}</dd></div>
+        <div><dt>Open now</dt><dd>${renderRollInText(String(stats.openCount), "roll-in-text stat-number")}</dd></div>
+        <div><dt>Review signals</dt><dd>${renderRollInText(stats.reviewSignals.toLocaleString(), "roll-in-text stat-number")}</dd></div>
+      </dl>
+    </section>
+  `;
+}
+
+function renderSponsorSlot(slot = sponsorSlots[0], extraClass = "") {
+  return `
+    <article class="ad-card sl-ad-slot ${extraClass}">
+      <span>${escapeHtml(slot.label)}</span>
+      <i aria-hidden="true">${escapeHtml(slot.metric)}</i>
+      <h3>${escapeHtml(slot.title)}</h3>
+      <p>${escapeHtml(slot.body)}</p>
+      <button type="button">${escapeHtml(slot.cta)} ${icon("icon-arrow")}</button>
+    </article>
+  `;
+}
+
+function renderSponsorSuite(context = "home") {
+  const slots = context === "detail" ? sponsorSlots.slice(1, 3) : sponsorSlots;
+  return `
+    <section class="sponsor-suite commerce-panel" aria-label="Southern Luxe partner marketing opportunities">
+      ${slots.map((slot, index) => renderSponsorSlot(slot, `is-slot-${index + 1}`)).join("")}
+    </section>
+  `;
 }
 
 function formatOpeningHours(experience) {
@@ -405,6 +485,12 @@ function renderNavigator(total) {
 function hydrateHome() {
   const title = document.querySelector(".listing-toolbar h2");
   if (title) title.textContent = state.category === "all" ? "Elite Recommendations" : `${titleCase(state.category)} Recommendations`;
+  const directory = document.querySelector(".directory-layout");
+  if (directory && !document.querySelector(".home-live-stats")) {
+    directory.insertAdjacentHTML("beforebegin", renderLiveStats(state.category, "home-live-stats"));
+  }
+  const commerce = document.querySelector(".directory-layout .commerce-panel");
+  if (commerce) commerce.outerHTML = renderSponsorSuite("home");
   const search = document.querySelector("#searchInput");
   const location = document.querySelector("#locationInput");
   const openOnly = document.querySelector("#openOnly");
@@ -434,6 +520,7 @@ function renderCategoryPage(category) {
         <label class="page-search">${icon("icon-search")}<input type="search" data-page-search value="${escapeHtml(state.query)}" placeholder="Search ${meta.title.toLowerCase()} experiences..." /></label>
       </div>
 
+      ${renderLiveStats(category, "category-live-stats")}
       ${renderFilterBar({ category, provinces, regions })}
 
       <div class="results-header">
@@ -444,6 +531,7 @@ function renderCategoryPage(category) {
       <section class="experience-grid">
         ${results.length ? results.map((item) => renderExperienceCard(item)).join("") : renderEmptyState(category)}
       </section>
+      ${renderSponsorSuite("category")}
     </section>
     ${renderFooter()}
   `;
@@ -516,6 +604,7 @@ function renderDetailPage(slug) {
         <aside class="detail-side">
           <div class="glass-panel score-card"><div class="score-card-head"><span class="score-value">${renderRollInText((experience.rating * 2).toFixed(1), "roll-in-text")}</span><div><strong>Southern Luxe Score</strong><p>${experience.reviewCount.toLocaleString()} review signals prepared for live integration.</p></div></div>${renderScoreBars(experience)}</div>
           <div class="glass-panel location-card"><h2>Location</h2><p>${escapeHtml(experience.address)}</p><div class="map-embed"><iframe title="${escapeHtml(experience.name)} map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapEmbedUrl}"></iframe><a href="${mapUrl}" target="_blank" rel="noreferrer">Open map</a></div><div class="location-actions"><a class="primary-link" href="${experience.website}" target="_blank" rel="noreferrer">Plan with concierge</a><a class="contact-link" href="tel:${telHref}">${escapeHtml(experience.phone)}</a></div></div>
+          ${renderSponsorSlot(sponsorSlots[2], "detail-sponsor-slot")}
         </aside>
       </section>
 
@@ -537,6 +626,7 @@ function renderSavedPage() {
         <nav class="breadcrumbs"><a href="/" data-route="/">Home</a><span>Saved Collections</span></nav>
         <div><span class="eyebrow">${savedItems.length} saved experiences</span><h1>Saved Collections</h1><p>Your handpicked Southern Luxe experiences, kept locally on this device for now.</p></div>
       </div>
+      ${renderLiveStats("all", "saved-live-stats")}
       <div class="feature-filter saved-tabs"><button data-saved-category="all" class="${selected === "all" ? "is-active" : ""}">All ${savedItems.length}</button>${counts.map(([category, count]) => `<button data-saved-category="${category}" class="${selected === category ? "is-active" : ""}">${categoryMeta[category].title} ${count}</button>`).join("")}</div>
       <section class="experience-grid">${visible.length ? visible.map((item) => renderExperienceCard(item)).join("") : `<div class="empty-state platform-empty"><h3>No saved experiences yet.</h3><p>Save restaurants, lodges, wine estates, and wellness escapes to build your personal concierge board.</p><a class="primary-link" href="/" data-route="/">Return to Explore</a></div>`}</section>
       ${savedItems.length < 3 ? `<section class="related-section saved-recommendations"><div class="section-heading"><div><h2>Concierge Starters</h2><p>A few polished picks to begin your Southern Luxe collection.</p></div></div><div class="experience-grid">${starterPicks.map((item) => renderExperienceCard(item)).join("")}</div></section>` : ""}
