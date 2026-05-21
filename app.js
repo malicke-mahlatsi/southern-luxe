@@ -128,10 +128,15 @@ function enterSite() {
 }
 
 function updateNavigation() {
-  const activeCategory = state.route.name === "detail" ? service.bySlug(state.route.slug)?.category : state.category;
+  const activeCategory =
+    state.route.name === "detail"
+      ? service.bySlug(state.route.slug)?.category
+      : ["home", "category"].includes(state.route.name)
+        ? state.category
+        : "";
   document.querySelectorAll("[data-category]").forEach((item) => {
     const category = slugFromCategoryName(item.dataset.category);
-    const isActive = category === (activeCategory || "all");
+    const isActive = Boolean(activeCategory) && category === activeCategory;
     item.classList.toggle("is-active", isActive);
     if (item.classList.contains("nav-link")) {
       if (isActive) item.setAttribute("aria-current", "page");
@@ -141,7 +146,7 @@ function updateNavigation() {
   });
   dom.searchInput.value = state.query;
   dom.savePageButton.classList.toggle("is-saved", state.route.name === "saved");
-  dom.savePageButton.setAttribute("aria-label", "Open saved collections");
+  dom.savePageButton.setAttribute("aria-label", state.route.name === "saved" ? "Saved collections open" : "Open saved collections");
 }
 
 function saveToggle(id) {
@@ -556,7 +561,9 @@ function renderRoute(options = {}) {
 
   updateNavigation();
   revealAnimatedItems();
-  if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  document.documentElement.scrollLeft = 0;
+  document.body.scrollLeft = 0;
+  if (!options.preserveScroll) window.scrollTo({ top: 0, left: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 
 function revealAnimatedItems() {

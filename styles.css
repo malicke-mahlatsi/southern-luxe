@@ -7786,3 +7786,38 @@ body {
 .feature-strip .collection-card.is-visible {
   opacity: 1;
 }
+
+/* Premium containment: wide rails should feel cinematic without creating page drift. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+main,
+.topbar,
+.platform-page,
+.saved-page,
+.saved-page .experience-grid,
+.category-page,
+.detail-page {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.platform-page,
+.saved-page .experience-grid {
+  overflow-x: clip;
+}
+
+.saved-page .experience-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+@supports not (overflow: clip) {
+  .platform-page,
+  .saved-page .experience-grid {
+    overflow-x: hidden;
+  }
+}
